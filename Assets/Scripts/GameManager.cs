@@ -1,0 +1,212 @@
+using JetBrains.Annotations;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    private int _mainCurrency = 0;
+    //private int GetUpgradeLevel = 1;
+
+    public Dictionary<UpgradeType, int> _Upgradescosts = new Dictionary<UpgradeType, int>()
+    {
+        {UpgradeType.Pickaxe, 25 },
+        {UpgradeType.Glowe, 50 },
+        {UpgradeType.Cube, 100 }
+    };
+
+    public Dictionary<UpgradeType, int> _UpgradeLevels = new Dictionary<UpgradeType, int>()
+    {
+       {UpgradeType.Pickaxe, 1},
+       {UpgradeType.Glowe, 1},
+       {UpgradeType.Cube, 1},
+    };
+
+    public int MainCurrency => _mainCurrency;
+
+    private int _currentIncome = 1;
+
+    public int CurrentIncome => _currentIncome;
+
+    public const string PickaxeLvlKey = "PickaxeLvl";
+
+    public const string GloweLvlKey = "GloweLvl";
+
+    public const string CubeLvlKey = "CubeLvl";
+
+    private const string CurrencyKey = "main_currency";
+
+    private const string CurrentIncomeKey = "current_income";
+
+    private const string GetUpgradeLevelsKey = "upgrade_levels";
+
+    private const string PickaxeCostKey = "pickaxe_costs";
+
+    private const string GloweCostKey = "glowe_costs";
+
+    private const string CubeCostKey = "cube_costs";
+
+
+    private float _timer;
+
+    [SerializeField] private float _timeToDo = 2f;
+
+    [SerializeField] public UpgradeType _upgradeManager;
+
+    public int GetUpgradeLevel(UpgradeType type)
+    {
+        return _UpgradeLevels[type];
+    }
+
+    private void Awake()
+    {
+        Debug.Log("Program awaked");
+
+        Instance = this;
+
+        //PlayerPrefs.DeleteAll();
+
+        LoadData();
+    }
+
+    private void Update()
+    {
+        _timer += Time.deltaTime;
+        if (_timer > _timeToDo)
+        {
+            AddCurrency();
+            _timer = 0;
+        }
+    }
+    
+    public void OnApplicationQuit()
+    {
+        SaveData();
+    }
+
+    public void AddCurrency()
+    {
+        _mainCurrency += _currentIncome;
+
+        Debug.Log(_mainCurrency);
+    }
+    public void SpendCurrency(int currency)
+    {
+        _mainCurrency -= currency;
+    }
+
+    public void RequestUpgrade(UpgradeType type)
+    {
+        int costs = _Upgradescosts[type];
+
+
+
+        if(_mainCurrency < costs)
+        {
+            Debug.Log("Not enough currency to upgrade");
+            return;
+        }
+
+        _Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
+
+        switch (type)
+        {
+            case UpgradeType.Pickaxe:
+                _currentIncome += 5;
+                break;
+            case UpgradeType.Glowe:
+                _currentIncome += 8;
+                break;
+            case UpgradeType.Cube:
+                _currentIncome += 80;
+                break;            
+        }
+
+        _UpgradeLevels[type]++;
+
+        _Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
+
+        SpendCurrency(costs);
+    }
+
+    private void MakeUpgrade(UpgradeType type)
+    {
+        int defaultCost = UpgradeCosts(type);
+        int currentLevel = _UpgradeLevels[type];
+
+        int finalCost = defaultCost * currentLevel;
+        SpendCurrency(finalCost);
+
+        _UpgradeLevels[type] ++;
+    }
+
+    public bool IsUpgradeAffoedable(UpgradeType type)
+    {
+        return _mainCurrency >= _Upgradescosts[type];
+    }
+    public int UpgradeCosts (UpgradeType type)
+    {   
+        return  _Upgradescosts[type];
+    }
+
+    private void SaveData()
+    {
+        PlayerPrefs.SetInt(CurrencyKey, _mainCurrency);
+        PlayerPrefs.SetInt(CurrentIncomeKey, _currentIncome);
+        PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
+        PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
+        PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
+
+        PlayerPrefs.SetInt(PickaxeCostKey, _Upgradescosts[UpgradeType.Pickaxe]);
+        PlayerPrefs.SetInt(GloweCostKey, _Upgradescosts[UpgradeType.Glowe]);
+        PlayerPrefs.SetInt(CubeCostKey, _Upgradescosts[UpgradeType.Cube]);
+
+        PlayerPrefs.Save();
+
+        Debug.Log("Game Saved");
+    }
+
+    private void LoadData()
+    {
+        _mainCurrency = PlayerPrefs.GetInt(CurrencyKey, 0);
+        _currentIncome = PlayerPrefs.GetInt(CurrentIncomeKey, 1);
+
+
+        _UpgradeLevels[UpgradeType.Pickaxe] = PlayerPrefs.GetInt(PickaxeLvlKey, 1);
+		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
+		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
+
+        _Upgradescosts[UpgradeType.Pickaxe] =
+        PlayerPrefs.GetInt(PickaxeCostKey, 25);
+
+        _Upgradescosts[UpgradeType.Glowe] =
+            PlayerPrefs.GetInt(GloweCostKey, 50);
+
+        _Upgradescosts[UpgradeType.Cube] =
+            PlayerPrefs.GetInt(CubeCostKey, 100);
+
+        Debug.Log("Game Loaded!");
+
+    }
+
+    public bool CanBuyUpgrade(UpgradeType type)
+    {
+        int cost = _Upgradescosts[type];
+
+        return _mainCurrency >= cost;
+    }
+
+    public int GetUpgradeCosts(UpgradeType type)
+    {
+        return _Upgradescosts[type];
+    }
+
+    //private Dictionary<UpgradeType, int> _upgradelevels = new Dictionary<UpgradeType, int>()
+    //{
+    //    {UpgradeType.Pickaxe, 0 },
+    //    {UpgradeType.Glowe, 0 },
+    //    {UpgradeType.Cube, 0 },
+    //};
+}
