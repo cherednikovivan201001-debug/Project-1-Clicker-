@@ -1,10 +1,11 @@
-
 using UnityEngine;
 using System.Collections;
 
 public class ClickerButton : MonoBehaviour
 {
     private Vector3 _originalScale;
+
+    [SerializeField] private FloatingIncome _floatingIncome;
 
     private void Awake()
     {
@@ -13,7 +14,18 @@ public class ClickerButton : MonoBehaviour
 
     public void OnClicker()
     {
-        GameManager.Instance.AddCurrency();
+        int income = GameManager.Instance.CurrentIncome;
+
+        bool isCritical = Random.value < 0.1f; // 10% chance for critical hit
+
+        if (isCritical)
+        {
+            income *= 2; // Double the income for critical hit
+            Debug.Log("Critical Hit! Income doubled to: " + income);
+        }
+        GameManager.Instance.AddCurrency(income);
+
+        _floatingIncome.Show(income, isCritical);
 
         StopAllCoroutines();
         StartCoroutine(ClickerAnimation());

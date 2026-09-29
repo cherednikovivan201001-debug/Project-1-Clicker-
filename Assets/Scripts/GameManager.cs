@@ -92,6 +92,11 @@ public class GameManager : MonoBehaviour
 
         Debug.Log(_mainCurrency);
     }
+
+    public void AddCurrency(int amount)
+    {
+        _mainCurrency += amount;
+    }
     public void SpendCurrency(int currency)
     {
         _mainCurrency -= currency;
