@@ -48,6 +48,8 @@ public class GameManager : MonoBehaviour
 
     private const string CubeCostKey = "cube_costs";
 
+    private const string LastSaveTimeKey = "last_save_time";
+
 
     private float _timer;
 
@@ -69,6 +71,8 @@ public class GameManager : MonoBehaviour
         //PlayerPrefs.DeleteAll();
 
         LoadData();
+
+        CalculateOfflineIncome();
     }
 
     private void Update()
@@ -117,7 +121,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        _Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
+        //_Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
 
         switch (type)
         {
@@ -176,6 +180,11 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(GloweCostKey, _Upgradescosts[UpgradeType.Glowe]);
         PlayerPrefs.SetInt(CubeCostKey, _Upgradescosts[UpgradeType.Cube]);
 
+        PlayerPrefs.SetString(
+            LastSaveTimeKey,
+            System.DateTime.Now.ToBinary().ToString()
+        );
+
         PlayerPrefs.Save();
 
         Debug.Log("Game Saved");
@@ -214,6 +223,41 @@ public class GameManager : MonoBehaviour
     public int GetUpgradeCosts(UpgradeType type)
     {
         return _Upgradescosts[type];
+    }
+
+    private void CalculateOfflineIncome()
+    {
+        if (!PlayerPrefs.HasKey(LastSaveTimeKey))
+        {
+            return;
+        }
+
+        string savedTime = PlayerPrefs.GetString(LastSaveTimeKey);
+
+        long binaryTime = long.Parse(savedTime);
+
+        System.DateTime lastTime =
+            System.DateTime.FromBinary(binaryTime);
+
+        System.TimeSpan timeAway =
+            System.DateTime.Now - lastTime;
+
+        double secondsAway = timeAway.TotalSeconds;
+
+        int incomeTicks = Mathf.FloorToInt(
+            (float)(secondsAway / _timeToDo)
+        );
+
+        int offlineIncome = incomeTicks * _currentIncome;
+
+        _mainCurrency += offlineIncome;
+
+        Debug.Log(
+            "Offline for " +
+            Mathf.FloorToInt((float)secondsAway) +
+            " seconds. Earned: " +
+            offlineIncome
+        );
     }
 
     //private Dictionary<UpgradeType, int> _upgradelevels = new Dictionary<UpgradeType, int>()
