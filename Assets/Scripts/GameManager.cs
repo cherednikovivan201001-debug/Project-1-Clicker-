@@ -134,6 +134,8 @@ public class GameManager : MonoBehaviour
         _Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
 
         SpendCurrency(costs);
+
+        AudioManager.Instance.PlayUpgrade();
     }
 
     private void MakeUpgrade(UpgradeType type)

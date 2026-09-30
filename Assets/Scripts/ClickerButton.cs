@@ -14,6 +14,8 @@ public class ClickerButton : MonoBehaviour
 
     public void OnClicker()
     {
+        
+
         int income = GameManager.Instance.CurrentIncome;
 
         bool isCritical = Random.value < 0.1f; // 10% chance for critical hit
@@ -22,12 +24,18 @@ public class ClickerButton : MonoBehaviour
         {
             income *= 2; // Double the income for critical hit
             Debug.Log("Critical Hit! Income doubled to: " + income);
+
+            AudioManager.Instance.PlayCritical(); 
         }
-        GameManager.Instance.AddCurrency(income);
+        else
+        {
+            AudioManager.Instance.PlayClick();
+        }
+            GameManager.Instance.AddCurrency(income);
 
         _floatingIncome.Show(income, isCritical);
 
-        StopAllCoroutines();
+        StopAllCoroutines();    
         StartCoroutine(ClickerAnimation());
     }
 
