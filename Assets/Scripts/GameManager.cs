@@ -81,9 +81,12 @@ public class GameManager : MonoBehaviour
         }
     }
     
-    public void OnApplicationQuit()
+    public void OnApplicationQuit(bool pauseStatus)
     {
-        SaveData();
+        if (pauseStatus)
+        {
+            SaveData();
+        }
     }
 
     public void AddCurrency()
@@ -136,6 +139,9 @@ public class GameManager : MonoBehaviour
         SpendCurrency(costs);
 
         AudioManager.Instance.PlayUpgrade();
+        
+        SaveData();
+
     }
 
     private void MakeUpgrade(UpgradeType type)
