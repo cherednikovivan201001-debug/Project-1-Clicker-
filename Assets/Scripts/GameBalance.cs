@@ -11,9 +11,12 @@ public class GameBalance : MonoBehaviour
     {
 
         if (_balancedText == null || _incomeText == null)
-            return; 
+            return;
 
-        _balancedText.text = $"Balance: {GameManager.Instance.MainCurrency}";
-        _incomeText.text = $"Income: +{GameManager.Instance.CurrentIncome}";
+        _balancedText.text =
+     $"Balance: {NumberFormatter.FormatNumber(GameManager.Instance.MainCurrency)}";
+
+        _incomeText.text =
+            $"Income: +{NumberFormatter.FormatNumber(GameManager.Instance.CurrentIncome)}";
     }
 }

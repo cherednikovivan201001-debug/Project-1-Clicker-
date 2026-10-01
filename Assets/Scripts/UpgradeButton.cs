@@ -29,7 +29,7 @@ public class UpgradeButton : MonoBehaviour
 
         int cost = GameManager.Instance.GetUpgradeCosts(_upgradeType);
 
-        _costText.text = cost.ToString();
+        _costText.text = NumberFormatter.FormatNumber(cost);
 
         int level = GameManager.Instance.GetUpgradeLevel(_upgradeType);
 
