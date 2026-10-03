@@ -115,9 +115,10 @@ public class GameManager : MonoBehaviour
 
 
 
-        if(_mainCurrency < costs)
+        if (_mainCurrency < costs)
         {
             Debug.Log("Not enough currency to upgrade");
+            MessageUI.Instance.ShownotEnoughMoney();
             return;
         }
 

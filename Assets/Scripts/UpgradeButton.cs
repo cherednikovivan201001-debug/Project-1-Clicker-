@@ -1,6 +1,5 @@
 using TMPro;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -13,6 +12,13 @@ public class UpgradeButton : MonoBehaviour
     [SerializeField] private TMP_Text _costText;
 
     [SerializeField] private TMP_Text _levelText;
+
+    private Vector3 _originalScale;
+
+    private void Awake()
+    {
+        _originalScale = transform.localScale;
+    }
 
     private void Update()
     {
@@ -38,7 +44,24 @@ public class UpgradeButton : MonoBehaviour
 
     public void Buy()
     {
-      GameManager.Instance.RequestUpgrade(_upgradeType);
+        bool canBuy = GameManager.Instance.CanBuyUpgrade(_upgradeType);
+
+        GameManager.Instance.RequestUpgrade(_upgradeType);
+
+        if (canBuy)
+        {
+            StopAllCoroutines();
+            StartCoroutine(PurchaseAnimation());
+        }
+    }
+
+    private IEnumerator PurchaseAnimation()
+    {
+        transform.localScale = _originalScale * 1.1f;
+
+        yield return new WaitForSeconds(0.1f);
+
+        transform.localScale = _originalScale;
     }
 
 }
