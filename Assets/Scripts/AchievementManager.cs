@@ -83,80 +83,75 @@ public class AchievementManager : MonoBehaviour
 
         if (totalClicks >= 10 && !_firstStepsUnlocked)
         {
-            _firstStepsUnlocked = true; 
+            _firstStepsUnlocked = true;
 
             PlayerPrefs.SetInt(FirstStepsKey, 1);
-
             PlayerPrefs.Save();
-
-            //Debug.Log("ACHIEVEMENT UNLOCKED: First Steps!");
-
-            StartCoroutine(ShowAchievement("First Steps"));
+            //StartCoroutine(ShowAchievement("First Steps"));
         }
-        if (totalClicks >= 20 && !_clickMasterUnlocked)
+        if (totalClicks >= 50 && !_clickMasterUnlocked)
         {
             _clickMasterUnlocked = true;
 
             PlayerPrefs.SetInt(ClickMasterKey, 1);
             PlayerPrefs.Save();
-
-            StartCoroutine(ShowAchievement("Click Master"));
+            //StartCoroutine(ShowAchievement("Click Master"));
         }
-        if (totalClicks >= 30 && !_clickGodUnlocked)
+        if (totalClicks >= 250 && !_clickGodUnlocked)
         {
             _clickGodUnlocked = true;
             PlayerPrefs.SetInt(ClickGodKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click God"));
+            //StartCoroutine(ShowAchievement("Click God"));
         }
-        if (totalClicks >= 40 && !_clickLegendUnlocked)
+        if (totalClicks >= 500 && !_clickLegendUnlocked)
         {
             _clickLegendUnlocked = true;
             PlayerPrefs.SetInt(ClickLegendKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Legend"));
+            //StartCoroutine(ShowAchievement("Click Legend"));
         }
-        if (totalClicks >= 50 && !_clickLeaderUnlocked)
+        if (totalClicks >= 1000 && !_clickLeaderUnlocked)
         {
             _clickLeaderUnlocked = true;
             PlayerPrefs.SetInt(ClickLeaderKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Leader"));
+            //StartCoroutine(ShowAchievement("Click Leader"));
         }
-        if (totalClicks >= 60 && !_clickChampionUnlocked)
+        if (totalClicks >= 1250 && !_clickChampionUnlocked)
         {
             _clickChampionUnlocked = true;
             PlayerPrefs.SetInt(ClickChampionKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Champion"));
+            //StartCoroutine(ShowAchievement("Click Champion"));
         }
-        if (totalClicks >= 70 && !_clickHeroUnlocked)
+        if (totalClicks >= 1750 && !_clickHeroUnlocked)
         {
             _clickHeroUnlocked = true;
             PlayerPrefs.SetInt(ClickHeroKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Hero"));
+            //StartCoroutine(ShowAchievement("Click Hero"));
         }
-        if (totalClicks >= 80 && !_clickHackerUnlocked)
+        if (totalClicks >= 2500 && !_clickHackerUnlocked)
         {
             _clickHackerUnlocked = true;
             PlayerPrefs.SetInt(ClickHackerKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Hacker"));
+            //StartCoroutine(ShowAchievement("Click Hacker"));
         }
-        if (totalClicks >= 90 && !_clickDominatorUnlocked)
+        if (totalClicks >= 3500 && !_clickDominatorUnlocked)
         {
             _clickDominatorUnlocked = true;
             PlayerPrefs.SetInt(ClickDominatorKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Dominator"));
+            //StartCoroutine(ShowAchievement("Click Dominator"));
         }
-        if (totalClicks >= 100 && !_clickOverlordUnlocked)
+        if (totalClicks >= 4500 && !_clickOverlordUnlocked)
         {
             _clickOverlordUnlocked = true;
             PlayerPrefs.SetInt(ClickOverlordKey, 1);
             PlayerPrefs.Save();
-            StartCoroutine(ShowAchievement("Click Overlord"));
+            //StartCoroutine(ShowAchievement("Click Overlord"));
         }
 
     }
@@ -170,6 +165,6 @@ public class AchievementManager : MonoBehaviour
     }
 
 }
-    
+
 
 
