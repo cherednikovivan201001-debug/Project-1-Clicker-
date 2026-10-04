@@ -28,6 +28,10 @@ public class GameManager : MonoBehaviour
 
     private int _currentIncome = 1;
 
+    private int _totalClicks = 0;
+
+    public int TotalClicks => _totalClicks;
+
     public int CurrentIncome => _currentIncome;
 
     public const string PickaxeLvlKey = "PickaxeLvl";
@@ -49,6 +53,8 @@ public class GameManager : MonoBehaviour
     private const string CubeCostKey = "cube_costs";
 
     private const string LastSaveTimeKey = "last_save_time";
+
+    private const string TotalClicksKey = "total_clicks";
 
 
     private float _timer;
@@ -85,7 +91,12 @@ public class GameManager : MonoBehaviour
         }
     }
     
-    public void OnApplicationQuit(bool pauseStatus)
+    public void OnApplicationQuit()
+    {
+        SaveData();
+    }
+
+    public void OnApplicationPause(bool pauseStatus)
     {
         if (pauseStatus)
         {
@@ -121,8 +132,6 @@ public class GameManager : MonoBehaviour
             MessageUI.Instance.ShownotEnoughMoney();
             return;
         }
-
-        //_Upgradescosts[type] = Mathf.RoundToInt(costs * 1.5f);
 
         switch (type)
         {
@@ -176,16 +185,19 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
         PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
+        PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
 
         PlayerPrefs.SetInt(PickaxeCostKey, _Upgradescosts[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(GloweCostKey, _Upgradescosts[UpgradeType.Glowe]);
         PlayerPrefs.SetInt(CubeCostKey, _Upgradescosts[UpgradeType.Cube]);
+        
 
         PlayerPrefs.SetString(
             LastSaveTimeKey,
             System.DateTime.Now.ToBinary().ToString()
         );
 
+        
         PlayerPrefs.Save();
 
         Debug.Log("Game Saved");
@@ -200,6 +212,7 @@ public class GameManager : MonoBehaviour
         _UpgradeLevels[UpgradeType.Pickaxe] = PlayerPrefs.GetInt(PickaxeLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
+        _totalClicks = PlayerPrefs.GetInt(TotalClicksKey, 0);
 
         _Upgradescosts[UpgradeType.Pickaxe] =
         PlayerPrefs.GetInt(PickaxeCostKey, 25);
@@ -261,10 +274,12 @@ public class GameManager : MonoBehaviour
         );
     }
 
-    //private Dictionary<UpgradeType, int> _upgradelevels = new Dictionary<UpgradeType, int>()
-    //{
-    //    {UpgradeType.Pickaxe, 0 },
-    //    {UpgradeType.Glowe, 0 },
-    //    {UpgradeType.Cube, 0 },
-    //};
+    public void RegisterClick()
+    {
+        _totalClicks++;
+
+        Debug.Log("Total Clicks: " + _totalClicks);
+
+        AchievementManager.Instance.CheckAchievements(_totalClicks);
+    }
 }

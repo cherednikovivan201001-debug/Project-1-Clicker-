@@ -33,6 +33,9 @@ public class ClickerButton : MonoBehaviour
         }
             GameManager.Instance.AddCurrency(income);
 
+            GameManager.Instance.RegisterClick();
+
+
         _floatingIncome.Show(income, isCritical);
 
         StopAllCoroutines();    
