@@ -9,7 +9,9 @@ public class AchievementsUI : MonoBehaviour
         Debug.Log("OPEN ACHIEVEMENTS BUTTON CLICKED");
 
         _achievementsPanel.SetActive(true);
-       
+
+        _achievementsPanel.transform.SetAsLastSibling();
+
     }
 
     public void ClosePanel()
