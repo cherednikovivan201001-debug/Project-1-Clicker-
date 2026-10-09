@@ -620,6 +620,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AchievementsUI
   _achievementsPanel: {fileID: 1382489292}
+  _firstStepsText: {fileID: 1254350348}
+  _clickMasterText: {fileID: 1823216307}
+  _clickGodText: {fileID: 658509072}
+  _clickLegendText: {fileID: 1148097486}
+  _clickLeaderText: {fileID: 1689136123}
+  _clickChampionText: {fileID: 2083327687}
+  _clickHeroText: {fileID: 1207989501}
+  _clickHackerText: {fileID: 1276508950}
+  _clickDominatorText: {fileID: 524809462}
+  _clickOverlordText: {fileID: 262431960}
 --- !u!1 &262431958
 GameObject:
   m_ObjectHideFlags: 0
@@ -654,7 +664,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250.00005, y: -300}
+  m_AnchoredPosition: {x: -250.00005, y: -350}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &262431960
@@ -1191,6 +1201,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ce88fcc9e4f0985409b0a0657ad19fe9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AchievementManager
+  _achievementText: {fileID: 0}
 --- !u!4 &621801157
 Transform:
   m_ObjectHideFlags: 0
@@ -2590,7 +2601,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250, y: 350}
+  m_AnchoredPosition: {x: -250, y: 412}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1207989501
@@ -2864,7 +2875,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250, y: 200}
+  m_AnchoredPosition: {x: -250, y: 250}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1276508950
@@ -3142,9 +3153,9 @@ RectTransform:
   - {fileID: 658509071}
   - {fileID: 1148097485}
   - {fileID: 1689136122}
-  - {fileID: 2083327686}
   - {fileID: 1207989500}
   - {fileID: 1276508949}
+  - {fileID: 2083327686}
   - {fileID: 524809461}
   - {fileID: 262431959}
   - {fileID: 878530520}
@@ -3821,7 +3832,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -800, y: -250}
+  m_AnchoredPosition: {x: -800, y: -300}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1689136123
@@ -4963,7 +4974,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -250.00002, y: 49.999985}
+  m_AnchoredPosition: {x: -250.00002, y: 50}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2083327687

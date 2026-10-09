@@ -139,14 +139,14 @@ public class AchievementManager : MonoBehaviour
             PlayerPrefs.Save();
             //StartCoroutine(ShowAchievement("Click Hacker"));
         }
-        if (totalClicks >= 3500 && !_clickDominatorUnlocked)
+        if (totalClicks >= 5000 && !_clickDominatorUnlocked)
         {
             _clickDominatorUnlocked = true;
             PlayerPrefs.SetInt(ClickDominatorKey, 1);
             PlayerPrefs.Save();
             //StartCoroutine(ShowAchievement("Click Dominator"));
         }
-        if (totalClicks >= 4500 && !_clickOverlordUnlocked)
+        if (totalClicks >= 10000 && !_clickOverlordUnlocked)
         {
             _clickOverlordUnlocked = true;
             PlayerPrefs.SetInt(ClickOverlordKey, 1);
