@@ -87,7 +87,7 @@ public class AchievementManager : MonoBehaviour
 
             PlayerPrefs.SetInt(FirstStepsKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("First Steps"));
+            
         }
         if (totalClicks >= 50 && !_clickMasterUnlocked)
         {
@@ -95,63 +95,71 @@ public class AchievementManager : MonoBehaviour
 
             PlayerPrefs.SetInt(ClickMasterKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Master"));
+            
         }
         if (totalClicks >= 250 && !_clickGodUnlocked)
         {
             _clickGodUnlocked = true;
+
             PlayerPrefs.SetInt(ClickGodKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click God"));
+            
         }
         if (totalClicks >= 500 && !_clickLegendUnlocked)
         {
             _clickLegendUnlocked = true;
+
             PlayerPrefs.SetInt(ClickLegendKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Legend"));
+            
         }
         if (totalClicks >= 1000 && !_clickLeaderUnlocked)
         {
             _clickLeaderUnlocked = true;
+
             PlayerPrefs.SetInt(ClickLeaderKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Leader"));
+            
         }
         if (totalClicks >= 1250 && !_clickChampionUnlocked)
         {
             _clickChampionUnlocked = true;
+
             PlayerPrefs.SetInt(ClickChampionKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Champion"));
+            
         }
         if (totalClicks >= 1750 && !_clickHeroUnlocked)
         {
             _clickHeroUnlocked = true;
+
             PlayerPrefs.SetInt(ClickHeroKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Hero"));
+           
         }
         if (totalClicks >= 2500 && !_clickHackerUnlocked)
         {
             _clickHackerUnlocked = true;
+
             PlayerPrefs.SetInt(ClickHackerKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Hacker"));
+            
         }
         if (totalClicks >= 5000 && !_clickDominatorUnlocked)
         {
             _clickDominatorUnlocked = true;
+
             PlayerPrefs.SetInt(ClickDominatorKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Dominator"));
+           
         }
         if (totalClicks >= 10000 && !_clickOverlordUnlocked)
         {
             _clickOverlordUnlocked = true;
+
             PlayerPrefs.SetInt(ClickOverlordKey, 1);
             PlayerPrefs.Save();
-            //StartCoroutine(ShowAchievement("Click Overlord"));
+            
         }
 
     }

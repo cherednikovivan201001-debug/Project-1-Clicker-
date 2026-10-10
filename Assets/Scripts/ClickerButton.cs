@@ -14,9 +14,9 @@ public class ClickerButton : MonoBehaviour
 
     public void OnClicker()
     {
-        
+        Debug.Log("COIN CLICK WORKS");
 
-        int income = GameManager.Instance.CurrentIncome;
+        int income = GameManager.Instance.ClickPower;
 
         bool isCritical = Random.value < 0.1f; // 10% chance for critical hit
 
