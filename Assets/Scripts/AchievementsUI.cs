@@ -22,64 +22,33 @@ public class AchievementsUI : MonoBehaviour
 
         UpdateAchievements();
     }
-
     private void UpdateAchievements()
     {
         int clicks = GameManager.Instance.TotalClicks;
 
-        if (clicks >= 10)
+        UpdateAchievementText(_firstStepsText, "First Steps", clicks, 10);
+        UpdateAchievementText(_clickMasterText, "Click Master", clicks, 50);
+        UpdateAchievementText(_clickGodText, "Click God", clicks, 250);
+        UpdateAchievementText(_clickLegendText, "Click Legend", clicks, 500);
+        UpdateAchievementText(_clickLeaderText, "Click Leader", clicks, 1000);
+
+        UpdateAchievementText(_clickHeroText, "Click Hero", clicks, 1750);
+        UpdateAchievementText(_clickHackerText, "Click Hacker", clicks, 2500);
+        UpdateAchievementText(_clickChampionText, "Click Champion", clicks, 1250);
+        UpdateAchievementText(_clickDominatorText, "Click Dominator", clicks, 5000);
+        UpdateAchievementText(_clickOverlordText, "Click Overlord", clicks, 10000);
+    }
+
+    private void UpdateAchievementText(TMP_Text text, string achievementName, int clicks, int target)
+    {
+        if (clicks >= target)
         {
-           _firstStepsText.text = "First Steps\nUNLOCKED";
+            text.text = achievementName + "\nUNLOCKED";
         }
         else
         {
-           _firstStepsText.text = "First Steps\n" + clicks + " / 10 clicks";
+            text.text = achievementName + "\n" + clicks + " / " + target + " clicks";
         }
-
-        _clickMasterText.text =
-          "Click Master\n" +
-           Mathf.Min(clicks, 50) +
-           " / 50 clicks";
-
-        _clickGodText.text =
-           "Click God\n" +
-            Mathf.Min(clicks, 250) +
-           " / 250 clicks";
-
-        _clickLegendText.text =
-           "Click Legend\n" +
-           Mathf.Min(clicks, 500) +
-           " / 500 clicks";
-
-        _clickLeaderText.text =
-           "Click Leader\n" +
-           Mathf.Min(clicks, 1000) +
-           " / 1000 clicks";
-
-        _clickChampionText.text =
-           "Click Champion\n" +
-           Mathf.Min(clicks, 1250) +
-           " / 1250 clicks";
-
-        _clickHeroText.text =
-            "Click Hero\n" +
-            Mathf.Min(clicks, 1750) +
-            " / 1750 clicks";
-
-        _clickHackerText.text =
-            "Click Hacker\n" +
-            Mathf.Min(clicks, 2500) +
-            " / 2500 clicks";
-
-        _clickDominatorText.text =
-            "Click Dominator\n" +
-            Mathf.Min(clicks, 5000) +
-            " / 5000 clicks";
-
-        _clickOverlordText.text =
-            "Click Overlord\n" +
-            Mathf.Min(clicks, 10000) +
-            " / 10000 clicks";
     }
     public void ClosePanel()
     {
