@@ -258,7 +258,7 @@ public class GameManager : MonoBehaviour
 
         _clickPower = PlayerPrefs.GetInt(ClickPowerKey, 1);
         _clickPowerCost = PlayerPrefs.GetInt(ClickPowerCostKey, 100);
-        _clickPowerLevel = PlayerPrefs.GetInt(ClickPowerLevelKey, 1);
+        _clickPowerLevel = PlayerPrefs.GetInt(ClickPowerLevelKey, _clickPower);
 
         _Upgradescosts[UpgradeType.Pickaxe] =
         PlayerPrefs.GetInt(PickaxeCostKey, 25);

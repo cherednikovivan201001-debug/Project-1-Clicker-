@@ -148,14 +148,14 @@ RectTransform:
   m_GameObject: {fileID: 109253376}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 4, z: 1}
+  m_LocalScale: {x: 1.5, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1981834050}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -771, y: -249}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 281, y: 219}
   m_SizeDelta: {x: 340, y: 80}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &109253378
@@ -1382,7 +1382,7 @@ RectTransform:
   m_GameObject: {fileID: 638464286}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.582379, y: 1.6043025, z: 1.5073782}
+  m_LocalScale: {x: 1.55, y: 1.5, z: 11}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1781079459}
@@ -1390,7 +1390,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 1065, y: 540}
+  m_AnchoredPosition: {x: 1041, y: 496}
   m_SizeDelta: {x: 1352, y: 675}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &638464288
@@ -1973,7 +1973,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -1233
+      value: -1189
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2063,7 +2063,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeButton
   _upgradeType: 2
   _Image: {fileID: 969988086}
-  _costText: {fileID: 0}
+  _costText: {fileID: 1968927040}
   _levelText: {fileID: 2083897459}
 --- !u!1 &991965670
 GameObject:
@@ -3835,7 +3835,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 212.0001, y: -128.00006}
+  m_AnchoredPosition: {x: 266, y: -128.00006}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1737770314
@@ -3971,10 +3971,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 638464287}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -484.42258, y: 293.7822}
-  m_SizeDelta: {x: 353.1548, y: 70.9679}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 187, y: -44.217804}
+  m_SizeDelta: {x: 353.1548, y: 70.967896}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1781079460
 MonoBehaviour:
@@ -4234,7 +4234,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -900
+      value: -855
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4324,7 +4324,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeButton
   _upgradeType: 1
   _Image: {fileID: 1822716676}
-  _costText: {fileID: 0}
+  _costText: {fileID: 486476504}
   _levelText: {fileID: 1122534153}
 --- !u!1 &1823216305
 GameObject:
@@ -4478,11 +4478,15 @@ PrefabInstance:
     - target: {fileID: 243736686311417625, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: _text
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 235529983}
     - target: {fileID: 243736686311417625, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: _button
       value: 
       objectReference: {fileID: 1899069361}
+    - target: {fileID: 243736686311417625, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
+      propertyPath: _balancedText
+      value: 
+      objectReference: {fileID: 1737770314}
     - target: {fileID: 437421717016937225, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_Name
       value: Pickaxe Upgrade
@@ -4557,11 +4561,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 867
+      value: 850
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -516
+      value: -537
       objectReference: {fileID: 0}
     - target: {fileID: 1811703276398126120, guid: 04cb361395a1c5a42855738950ef2e97, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -4651,7 +4655,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UpgradeButton
   _upgradeType: 0
   _Image: {fileID: 1899069362}
-  _costText: {fileID: 0}
+  _costText: {fileID: 1737770314}
   _levelText: {fileID: 235529983}
 --- !u!1 &1912319797
 GameObject:
@@ -4927,7 +4931,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: -48.550392, y: 0, z: -65.21073, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -5778,6 +5782,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 797643439}
     m_Modifications:
+    - target: {fileID: 475816808481226958, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 83aa5c949d29e9c4da0247f4dca708c6, type: 3}
+    - target: {fileID: 2032303350244113177, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
+      propertyPath: _costText
+      value: 
+      objectReference: {fileID: 1939141875}
     - target: {fileID: 2032303350244113177, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: _powerText
       value: 
@@ -5820,19 +5832,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 200
+      value: 150
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5378445
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5378445
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5378445
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5868,7 +5880,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -372.52625
+      value: -514
       objectReference: {fileID: 0}
     - target: {fileID: 7802542560321643588, guid: 480f8efaad72e064cbee7043f4b0e800, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

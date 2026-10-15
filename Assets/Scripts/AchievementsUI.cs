@@ -34,7 +34,7 @@ public class AchievementsUI : MonoBehaviour
 
         UpdateAchievementText(_clickHeroText, "Click Hero", clicks, 1750);
         UpdateAchievementText(_clickHackerText, "Click Hacker", clicks, 2500);
-        UpdateAchievementText(_clickChampionText, "Click Champion", clicks, 1250);
+        UpdateAchievementText(_clickChampionText, "Click Champion", clicks, 3500);
         UpdateAchievementText(_clickDominatorText, "Click Dominator", clicks, 5000);
         UpdateAchievementText(_clickOverlordText, "Click Overlord", clicks, 10000);
     }
