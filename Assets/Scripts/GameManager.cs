@@ -2,6 +2,7 @@ using JetBrains.Annotations;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using System.IO;
 
 public class GameManager : MonoBehaviour
 {
@@ -24,12 +25,12 @@ public class GameManager : MonoBehaviour
     };
 
 
-    private int _mainCurrency = 0;
+    private long _mainCurrency = 0;
 
     private int _clickPower = 1;
     public int ClickPower => _clickPower;
 
-    public int MainCurrency => _mainCurrency;
+    public long MainCurrency => _mainCurrency;
 
     private int _currentIncome = 1;
 
@@ -72,6 +73,29 @@ public class GameManager : MonoBehaviour
     private const string ClickPowerLevelKey = "click_power_level";
 
     private float _timer;
+    private float _saveTimer;
+    private bool _loaded;
+    private const float AutoSaveInterval = 30f;
+
+    private static readonly string[] BackupIntKeys =
+    {
+        CurrentIncomeKey, PickaxeLvlKey, GloweLvlKey, CubeLvlKey,
+        TotalClicksKey, ClickPowerKey, ClickPowerCostKey, ClickPowerLevelKey,
+        PickaxeCostKey, GloweCostKey, CubeCostKey,
+        "first_steps_unlocked", "click_master_unlocked", "click_god_unlocked",
+        "click_legend_unlocked", "click_leader_unlocked", "click_champion_unlocked",
+        "click_hero_unlocked", "click_hacker_unlocked", "click_dominator_unlocked",
+        "click_overlord_unlocked"
+    };
+
+    [System.Serializable]
+    private class SaveBackup
+    {
+        public int version = 1;
+        public string currency;
+        public string lastSaveTime;
+        public int[] values;
+    }
 
     [SerializeField] private float _timeToDo = 2f;
 
@@ -111,15 +135,20 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
-        //PlayerPrefs.DeleteAll();
-
         LoadData();
 
         CalculateOfflineIncome();
+        _loaded = true;
     }
 
     private void Update()
     {
+        _saveTimer += Time.unscaledDeltaTime;
+        if (_saveTimer >= AutoSaveInterval)
+        {
+            SaveData();
+        }
+
         _timer += Time.deltaTime;
         if (_timer > _timeToDo)
         {
@@ -136,6 +165,14 @@ public class GameManager : MonoBehaviour
     public void OnApplicationPause(bool pauseStatus)
     {
         if (pauseStatus)
+        {
+            SaveData();
+        }
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus)
         {
             SaveData();
         }
@@ -214,10 +251,12 @@ public class GameManager : MonoBehaviour
     {   
         return  _Upgradescosts[type];
     }
-
     private void SaveData()
     {
-        PlayerPrefs.SetInt(CurrencyKey, _mainCurrency);
+        // Do not replace an existing save if initialization has not completed.
+        if (!_loaded) return;
+
+        PlayerPrefs.SetString(CurrencyKey, _mainCurrency.ToString());
         PlayerPrefs.SetInt(CurrentIncomeKey, _currentIncome);
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
@@ -241,13 +280,20 @@ public class GameManager : MonoBehaviour
 
         
         PlayerPrefs.Save();
+        _saveTimer = 0f;
+        WriteSaveBackup();
 
         Debug.Log("Game Saved");
     }
 
     private void LoadData()
     {
-        _mainCurrency = PlayerPrefs.GetInt(CurrencyKey, 0);
+        // Older versions stored currency as an int. Keep that progress on upgrade.
+        string savedCurrency = PlayerPrefs.GetString(CurrencyKey, "");
+        if (!long.TryParse(savedCurrency, out _mainCurrency))
+        {
+            _mainCurrency = PlayerPrefs.GetInt(CurrencyKey, 0);
+        }
         _currentIncome = PlayerPrefs.GetInt(CurrentIncomeKey, 1);
 
 
@@ -273,6 +319,40 @@ public class GameManager : MonoBehaviour
 
     }
 
+    private void WriteSaveBackup()
+    {
+        string path = Path.Combine(Application.persistentDataPath, "clicker-save.json");
+        string temporaryPath = path + ".tmp";
+        try
+        {
+            var backup = new SaveBackup
+            {
+                currency = _mainCurrency.ToString(),
+                lastSaveTime = PlayerPrefs.GetString(LastSaveTimeKey, ""),
+                values = new int[BackupIntKeys.Length]
+            };
+            for (int i = 0; i < BackupIntKeys.Length; i++)
+            {
+                backup.values[i] = PlayerPrefs.GetInt(BackupIntKeys[i], 0);
+            }
+
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(temporaryPath, JsonUtility.ToJson(backup, true));
+            if (File.Exists(path))
+            {
+                File.Replace(temporaryPath, path, path + ".bak");
+            }
+            else
+            {
+                File.Move(temporaryPath, path);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            Debug.LogWarning("Could not write save backup: " + exception.Message);
+        }
+    }
+
     public bool CanBuyUpgrade(UpgradeType type)
     {
         int cost = _Upgradescosts[type];
@@ -294,23 +374,27 @@ public class GameManager : MonoBehaviour
 
         string savedTime = PlayerPrefs.GetString(LastSaveTimeKey);
 
-        long binaryTime = long.Parse(savedTime);
-
-        System.DateTime lastTime =
-            System.DateTime.FromBinary(binaryTime);
+        if (!long.TryParse(savedTime, out long binaryTime)) return;
+        System.DateTime lastTime;
+        try
+        {
+            lastTime = System.DateTime.FromBinary(binaryTime);
+        }
+        catch (System.ArgumentException)
+        {
+            return;
+        }
 
         System.TimeSpan timeAway =
             System.DateTime.Now - lastTime;
 
-        double secondsAway = timeAway.TotalSeconds;
+        double secondsAway = System.Math.Max(0, timeAway.TotalSeconds);
+        if (_timeToDo <= 0f) return;
 
-        int incomeTicks = Mathf.FloorToInt(
-            (float)(secondsAway / _timeToDo)
-        );
-
-        int offlineIncome = incomeTicks * _currentIncome;
-
-        _mainCurrency += offlineIncome;
+        double earned = System.Math.Floor(secondsAway / _timeToDo) * _currentIncome;
+        long offlineIncome = earned >= long.MaxValue ? long.MaxValue : (long)earned;
+        _mainCurrency = _mainCurrency > long.MaxValue - offlineIncome
+            ? long.MaxValue : _mainCurrency + offlineIncome;
 
         Debug.Log(
             "Offline for " +
