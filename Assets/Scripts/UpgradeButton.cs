@@ -35,7 +35,7 @@ public class UpgradeButton : MonoBehaviour
 
         int cost = GameManager.Instance.GetUpgradeCosts(_upgradeType);
 
-        _costText.text = NumberFormatter.FormatNumber(cost);
+        _costText.text = GameManager.Instance.IsUpgradeMaxed(_upgradeType) ? "MAX" : NumberFormatter.FormatNumber(cost);
 
         int level = GameManager.Instance.GetUpgradeLevel(_upgradeType);
 

@@ -10,13 +10,14 @@ public class GameBalance : MonoBehaviour
     private void Update()
     {
 
-        if (_balancedText == null || _incomeText == null)
+        if (_balancedText == null || _incomeText == null || GameManager.Instance == null)
             return;
 
         _balancedText.text =
      $"Balance: {NumberFormatter.FormatNumber(GameManager.Instance.MainCurrency)}";
 
         _incomeText.text =
-            $"Income: +{NumberFormatter.FormatNumber(GameManager.Instance.CurrentIncome)}";
+            $"Passive: +{NumberFormatter.FormatNumber(GameManager.Instance.CurrentIncome)} / {GameManager.Instance.IncomeIntervalSeconds:0.#}s" +
+            (GameManager.Instance.IncomeMultiplier > 1 ? " (x2)" : "");
     }
 }

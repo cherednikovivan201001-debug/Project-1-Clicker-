@@ -5,6 +5,8 @@ public class AchievementsUI : MonoBehaviour
 {
     [SerializeField] private GameObject _achievementsPanel;
 
+    public bool IsOpen => _achievementsPanel != null && _achievementsPanel.activeInHierarchy;
+
     [SerializeField] private TMP_Text _firstStepsText;
     [SerializeField] private TMP_Text _clickMasterText;
     [SerializeField] private TMP_Text _clickGodText;

@@ -16,14 +16,13 @@ public class ClickerButton : MonoBehaviour
     {
         Debug.Log("COIN CLICK WORKS");
 
-        int income = GameManager.Instance.ClickPower;
+        ClickResult result = GameManager.Instance.PerformClick(Random.value);
 
-        bool isCritical = Random.value < 0.1f; // 10% chance for critical hit
+        bool isCritical = result.Kind != ClickKind.Normal;
 
         if (isCritical)
         {
-            income *= 2; // Double the income for critical hit
-            Debug.Log("Critical Hit! Income doubled to: " + income);
+            Debug.Log(result.Kind + " x" + result.Multiplier + ": " + result.Amount);
 
             AudioManager.Instance.PlayCritical(); 
         }
@@ -31,12 +30,9 @@ public class ClickerButton : MonoBehaviour
         {
             AudioManager.Instance.PlayClick();
         }
-            GameManager.Instance.AddCurrency(income);
-
-            GameManager.Instance.RegisterClick();
 
 
-        _floatingIncome.Show(income, isCritical);
+        _floatingIncome.Show(result.Amount, result.Kind, result.Multiplier);
 
         StopAllCoroutines();    
         StartCoroutine(ClickerAnimation());
