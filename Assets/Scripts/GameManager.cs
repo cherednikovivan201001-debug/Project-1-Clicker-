@@ -27,8 +27,9 @@ public class GameManager : MonoBehaviour
 
     private long _mainCurrency = 0;
 
-    private int _clickPower = 1;
+    private int _clickPower = 100;
     public int ClickPower => _clickPower;
+
     private const string CriticalChanceLevelKey = "critical_chance_level";
     private const string CriticalMultiplierLevelKey = "critical_multiplier_level";
     private int _criticalChanceLevel;
@@ -218,8 +219,11 @@ public class GameManager : MonoBehaviour
     {
         Debug.Log("Program awaked");
 
+        Debug.Log("SAVE PATH: " + Application.persistentDataPath);
+
         Instance = this;
 
+        //RestoreUpgradeLevels();
         LoadData();
 
         CalculateOfflineIncome();
@@ -271,7 +275,7 @@ public class GameManager : MonoBehaviour
         Debug.Log(_mainCurrency);
     }
 
-    public void AddCurrency(int amount)
+    public void AddCurrency(long amount)
     {
         CreditCurrency(amount);
     }
@@ -485,6 +489,7 @@ public class GameManager : MonoBehaviour
     {
         if (!PlayerPrefs.HasKey(LastSaveTimeKey))
         {
+
             return;
         }
 
@@ -505,6 +510,10 @@ public class GameManager : MonoBehaviour
             System.DateTime.Now - lastTime;
 
         double secondsAway = System.Math.Max(0, timeAway.TotalSeconds);
+
+        double maxOfflineSeconds = 8 * 60 * 60;
+        secondsAway = System.Math.Min(secondsAway, maxOfflineSeconds);
+
         if (_timeToDo <= 0f) return;
 
         long boostedTicks = _incomeBoost.BonusTicks(lastTime.ToUniversalTime(), System.DateTime.UtcNow, _timeToDo);
@@ -529,4 +538,16 @@ public class GameManager : MonoBehaviour
 
         AchievementManager.Instance.CheckAchievements(_totalClicks);
     }
+
+    //private void RestoreUpgradeLevels()
+    //{
+    //    PlayerPrefs.SetInt(PickaxeLvlKey, 71);
+    //    PlayerPrefs.SetInt(GloweLvlKey, 61);
+    //    PlayerPrefs.SetInt(CubeLvlKey, 71);
+
+    //    PlayerPrefs.SetInt(ClickPowerKey, 100);
+    //    PlayerPrefs.SetInt(ClickPowerLevelKey, 100);
+
+    //    PlayerPrefs.Save();
+    //}
 }

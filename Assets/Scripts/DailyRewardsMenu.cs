@@ -14,9 +14,10 @@ public sealed class DailyRewardsMenu : MonoBehaviour
     private TMP_Text _status;
     private TMP_Text _claimLabel;
     private Button _claim;
-    private readonly TMP_Text[] _amounts = new TMP_Text[7];
-    private readonly TMP_Text[] _states = new TMP_Text[7];
-    private readonly Image[] _cards = new Image[7];
+    private ScrollRect _daysScroll;
+    private readonly TMP_Text[] _amounts = new TMP_Text[DailyRewardState.CycleLength];
+    private readonly TMP_Text[] _states = new TMP_Text[DailyRewardState.CycleLength];
+    private readonly Image[] _cards = new Image[DailyRewardState.CycleLength];
     private static readonly Color Green = new Color(0.18f, 0.43f, 0.29f, 1);
     private static readonly Color TextColor = new Color(0.95f, 0.97f, 0.91f, 1);
     public bool IsOpen => _overlay != null && _overlay.activeSelf;
@@ -40,7 +41,13 @@ public sealed class DailyRewardsMenu : MonoBehaviour
         var open = MakeButton("OpenDailyRewards", root.transform, new Vector2(1, 0),
             new Vector2(-540, 75), new Vector2(300, 90), "Daily Reward", out _openLabel);
         _openButton = open.gameObject;
-        open.onClick.AddListener(() => _overlay.SetActive(true));
+        open.onClick.AddListener(() =>
+        {
+            _overlay.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            int day = GameManager.Instance != null ? GameManager.Instance.DailyRewardDay : 1;
+            _daysScroll.horizontalNormalizedPosition = Mathf.Clamp01((day - 4f) / (DailyRewardState.CycleLength - 7f));
+        });
 
         var overlayRect = MakeRect("DailyRewardsOverlay", root.transform, Vector2.zero, Vector2.zero, Vector2.zero);
         overlayRect.anchorMax = Vector2.one;
@@ -55,11 +62,25 @@ public sealed class DailyRewardsMenu : MonoBehaviour
             new Vector2(80, 70), "X", out _);
         close.onClick.AddListener(() => _overlay.SetActive(false));
         MakeText("Description", panel, new Vector2(0, 215), new Vector2(1030, 100),
-            "Claim once a day. Reach day 7 for the biggest reward!\nResets at 00:00 UTC. Miss a day and restart at day 1.", 29);
-        for (int i = 0; i < 7; i++)
+            "Claim once a day. Reach day " + DailyRewardState.CycleLength + " for the biggest reward!\nResets at 00:00 UTC. Miss a day and restart at day 1.", 29);
+        var viewport = MakeRect("DaysViewport", panel, new Vector2(0.5f, 0.5f),
+            new Vector2(0, 30), new Vector2(1008, 220));
+        viewport.gameObject.AddComponent<Image>().color = Color.clear;
+        viewport.gameObject.AddComponent<RectMask2D>();
+        var content = MakeRect("DaysContent", viewport, new Vector2(0, 0.5f),
+            Vector2.zero, new Vector2(DailyRewardState.CycleLength * 144, 220));
+        content.pivot = new Vector2(0, 0.5f);
+        _daysScroll = viewport.gameObject.AddComponent<ScrollRect>();
+        _daysScroll.viewport = viewport;
+        _daysScroll.content = content;
+        _daysScroll.horizontal = true;
+        _daysScroll.vertical = false;
+        _daysScroll.movementType = ScrollRect.MovementType.Clamped;
+        _daysScroll.scrollSensitivity = 144;
+        for (int i = 0; i < DailyRewardState.CycleLength; i++)
         {
-            var card = MakeRect("Day" + (i + 1), panel, new Vector2(0.5f, 0.5f),
-                new Vector2((i - 3) * 144, 30), new Vector2(132, 220));
+            var card = MakeRect("Day" + (i + 1), content, new Vector2(0, 0.5f),
+                new Vector2(72 + i * 144, 0), new Vector2(132, 220));
             _cards[i] = card.gameObject.AddComponent<Image>();
             _cards[i].raycastTarget = false;
             MakeText("DayTitle", card, new Vector2(0, 72), new Vector2(124, 46), "DAY " + (i + 1), 27);
@@ -96,9 +117,9 @@ public sealed class DailyRewardsMenu : MonoBehaviour
         double seconds = Math.Ceiling(game.DailyRewardWaitSeconds);
         var wait = TimeSpan.FromSeconds(Math.Min(seconds, TimeSpan.MaxValue.TotalSeconds / 2));
         string countdown = ((long)wait.TotalHours).ToString("00") + ":" + wait.Minutes.ToString("00") + ":" + wait.Seconds.ToString("00");
-        _status.text = available ? "Day " + day + " of 7  |  Your reward is ready"
+        _status.text = available ? "Day " + day + " of " + DailyRewardState.CycleLength + "  |  Your reward is ready"
             : "Day " + day + " claimed  |  Next reward in " + countdown;
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < DailyRewardState.CycleLength; i++)
         {
             bool claimed = i + 1 < day || (!available && i + 1 == day);
             bool today = available && i + 1 == day;

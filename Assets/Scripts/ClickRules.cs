@@ -24,6 +24,6 @@ public static class ClickRules
         ClickKind kind = roll < LuckyChance ? ClickKind.Lucky
             : roll < LuckyChance + CriticalChance(chanceLevel) ? ClickKind.Critical : ClickKind.Normal;
         int multiplier = kind == ClickKind.Lucky ? 10 : kind == ClickKind.Critical ? CriticalMultiplier(multiplierLevel) : 1;
-        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = (long)Math.Max(1, power) * multiplier };
+        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = (long)Math.Max(1, power) * 1000 * multiplier };
     }
 }
