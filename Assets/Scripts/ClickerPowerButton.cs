@@ -1,6 +1,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class ClickPowerButton : MonoBehaviour
 {
@@ -10,9 +11,14 @@ public class ClickPowerButton : MonoBehaviour
 
     private Image _image;
 
+    private Vector3 _originalScale;
+
+
     private void Awake()
     {
         _image = GetComponent<Image>();
+
+        _originalScale = transform.localScale;
     }
 
     private void Update()
@@ -30,5 +36,20 @@ public class ClickPowerButton : MonoBehaviour
 
         _costText.text = GameManager.Instance.IsClickPowerMaxed ? "MAX" : "Cost: " +
             NumberFormatter.FormatNumber(GameManager.Instance.ClickPowerCost);
+    }
+
+    public void PlayUpgradeAnimation()
+    {
+        StopAllCoroutines();
+        StartCoroutine(UpgradeAnimation());
+    }
+
+    private IEnumerator UpgradeAnimation()
+    {
+        transform.localScale = _originalScale * 0.85f;
+
+        yield return new WaitForSeconds(0.08f);
+
+        transform.localScale = _originalScale;
     }
 }

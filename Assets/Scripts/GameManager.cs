@@ -207,6 +207,8 @@ public class GameManager : MonoBehaviour
 
         _clickPowerCost = EconomyBalance.ClickPowerCost(_clickPowerLevel);
 
+        AudioManager.Instance.PlayUpgrade();
+
         SaveData();
     }
 
@@ -223,11 +225,15 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
-        //RestoreUpgradeLevels();
-        LoadData();
+        //RestoreUpgradeLevels();   
+
+        LoadData(); 
 
         CalculateOfflineIncome();
         _loaded = true;
+
+        //RestoreUpgradeCosts();
+
         SaveData();
     }
 
@@ -549,5 +555,19 @@ public class GameManager : MonoBehaviour
     //    PlayerPrefs.SetInt(ClickPowerLevelKey, 100);
 
     //    PlayerPrefs.Save();
+    //}
+
+    //private void RestoreUpgradeCosts()
+    //{
+    //    _Upgradescosts[UpgradeType.Pickaxe] =
+    //        EconomyBalance.UpgradeCost(UpgradeType.Pickaxe, 71);
+
+    //    _Upgradescosts[UpgradeType.Glowe] =
+    //        EconomyBalance.UpgradeCost(UpgradeType.Glowe, 61);
+
+    //    _Upgradescosts[UpgradeType.Cube] =
+    //        EconomyBalance.UpgradeCost(UpgradeType.Cube, 71);
+
+    //    SaveData();
     //}
 }
