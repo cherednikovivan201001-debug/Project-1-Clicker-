@@ -32,6 +32,8 @@ public class MainMenu : MonoBehaviour
 
     public void CloseSettings()
     {
+        Debug.Log("BACK WORKS");
+
         _settingsPanel.SetActive(false);
         _menuPanel.SetActive(true);
     }
