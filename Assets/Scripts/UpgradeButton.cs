@@ -42,17 +42,21 @@ public class UpgradeButton : MonoBehaviour
         _levelText.text = $"Level: {level}";
     }
 
+
     public void Buy()
     {
         bool canBuy = GameManager.Instance.CanBuyUpgrade(_upgradeType);
 
-        GameManager.Instance.RequestUpgrade(_upgradeType);
-
-        if (canBuy)
+        if (!canBuy)
         {
-            StopAllCoroutines();
-            StartCoroutine(PurchaseAnimation());
+            GameManager.Instance.RequestMultipleUpgrades(_upgradeType);
+            return;
         }
+
+        GameManager.Instance.RequestMultipleUpgrades(_upgradeType);
+
+        StopAllCoroutines();
+        StartCoroutine(PurchaseAnimation());
     }
 
     private IEnumerator PurchaseAnimation()

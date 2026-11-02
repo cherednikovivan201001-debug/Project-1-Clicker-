@@ -1,11 +1,22 @@
 using JetBrains.Annotations;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
-using System.IO;
+using static UnityEngine.Rendering.DebugManager;
 
 public class GameManager : MonoBehaviour
 {
+
+    public enum BuyMode
+    {
+        X1,
+        X10,
+        Max
+    }
+
+    public BuyMode CurrentBuyMode = BuyMode.X1;
+
     public static GameManager Instance { get; private set; }
 
     //private int GetUpgradeLevel = 1;
@@ -545,29 +556,17 @@ public class GameManager : MonoBehaviour
         AchievementManager.Instance.CheckAchievements(_totalClicks);
     }
 
-    //private void RestoreUpgradeLevels()
-    //{
-    //    PlayerPrefs.SetInt(PickaxeLvlKey, 71);
-    //    PlayerPrefs.SetInt(GloweLvlKey, 61);
-    //    PlayerPrefs.SetInt(CubeLvlKey, 71);
+    public void RequestMultipleUpgrades(UpgradeType type)
+    {
+        int count = CurrentBuyMode == BuyMode.X1 ? 1 :
+                    CurrentBuyMode == BuyMode.X10 ? 10 : int.MaxValue;
 
-    //    PlayerPrefs.SetInt(ClickPowerKey, 100);
-    //    PlayerPrefs.SetInt(ClickPowerLevelKey, 100);
+        for (int i = 0; i < count; i++)
+        {
+            if (!CanBuyUpgrade(type))
+                break;
 
-    //    PlayerPrefs.Save();
-    //}
-
-    //private void RestoreUpgradeCosts()
-    //{
-    //    _Upgradescosts[UpgradeType.Pickaxe] =
-    //        EconomyBalance.UpgradeCost(UpgradeType.Pickaxe, 71);
-
-    //    _Upgradescosts[UpgradeType.Glowe] =
-    //        EconomyBalance.UpgradeCost(UpgradeType.Glowe, 61);
-
-    //    _Upgradescosts[UpgradeType.Cube] =
-    //        EconomyBalance.UpgradeCost(UpgradeType.Cube, 71);
-
-    //    SaveData();
-    //}
+            RequestUpgrade(type);
+        }
+    }
 }
