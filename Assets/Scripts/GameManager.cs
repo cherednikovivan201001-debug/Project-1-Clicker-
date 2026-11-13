@@ -84,6 +84,10 @@ public class GameManager : MonoBehaviour
 
     private int _totalClicks = 0;
 
+    private float _totalPlayTime = 0f;
+
+    public float TotalPlayTime => _totalPlayTime;
+
     private int _clickPowerCost = 100;
 
     public int ClickPowerCost => _clickPowerCost;
@@ -164,6 +168,8 @@ public class GameManager : MonoBehaviour
     private const string ClickPowerCostKey = "click_power_cost";
 
     private const string ClickPowerLevelKey = "click_power_level";
+
+    private const string TotalPlayTimeKey = "total_play_time";
 
     private float _timer;
     private float _saveTimer;
@@ -250,6 +256,8 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        _totalPlayTime += Time.unscaledDeltaTime;
+
         _saveTimer += Time.unscaledDeltaTime;
         if (_saveTimer >= AutoSaveInterval)
         {
@@ -262,7 +270,10 @@ public class GameManager : MonoBehaviour
             AddCurrency();
             _timer = 0;
         }
+
+        _totalPlayTime += Time.unscaledDeltaTime;
     }
+
     
     public void OnApplicationQuit()
     {
@@ -370,6 +381,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
         PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
         PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
+        PlayerPrefs.SetFloat(TotalPlayTimeKey, _totalPlayTime);
 
 
         PlayerPrefs.SetInt(ClickPowerKey, _clickPower);
@@ -415,6 +427,7 @@ public class GameManager : MonoBehaviour
 		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
         _totalClicks = PlayerPrefs.GetInt(TotalClicksKey, 0);
+        _totalPlayTime = PlayerPrefs.GetFloat(TotalPlayTimeKey, 0f);
 
         _clickPower = PlayerPrefs.GetInt(ClickPowerKey, 1);
         _criticalChanceLevel = System.Math.Max(0, System.Math.Min(ClickRules.MaxChanceLevel, PlayerPrefs.GetInt(CriticalChanceLevelKey, 0)));
