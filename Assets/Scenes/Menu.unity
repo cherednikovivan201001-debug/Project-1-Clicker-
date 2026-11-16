@@ -250,11 +250,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1363333893}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 154.95999, y: 590.7258}
+  m_AnchoredPosition: {x: -557.2, y: 299.7}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &14274854
@@ -304,6 +304,18 @@ MonoBehaviour:
       - m_Target: {fileID: 569369159}
         m_TargetAssemblyTypeName: StatsUI, Assembly-CSharp
         m_MethodName: OpenStats
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 569369159}
+        m_TargetAssemblyTypeName: StatsUI, Assembly-CSharp
+        m_MethodName: CloseStats
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -366,7 +378,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &217099656
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -387,7 +399,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: "\u0406"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -487,7 +499,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 154.95999, y: 715}
+  m_AnchoredPosition: {x: 154.95999, y: 606.6}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &238527750
@@ -2565,6 +2577,7 @@ RectTransform:
   m_Children:
   - {fileID: 1690566235}
   - {fileID: 1357704542}
+  - {fileID: 14274853}
   - {fileID: 1592097774}
   m_Father: {fileID: 1879715754}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4405,7 +4418,6 @@ SceneRoots:
   - {fileID: 1188760876}
   - {fileID: 631696465}
   - {fileID: 1879715754}
-  - {fileID: 14274853}
   - {fileID: 217099658}
   - {fileID: 1854624267}
   - {fileID: 1147320262}
