@@ -11,8 +11,12 @@ public class StatsUI : MonoBehaviour
 
     public void OpenStats()
     {
+        Debug.Log("OPEN STATS BEFORE: " + _statsPanel.activeSelf);
+
         _mainMenuButtons.SetActive(false);
         _statsPanel.SetActive(true);
+
+        Debug.Log("OPEN STATS AFTER: " + _statsPanel.activeSelf);
 
         int totalClicks = PlayerPrefs.GetInt("total_clicks", 0);
         float totalSeconds = PlayerPrefs.GetFloat("total_play_time", 0f);
