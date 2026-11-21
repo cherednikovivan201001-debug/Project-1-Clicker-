@@ -33,7 +33,7 @@ public class UpgradeButton : MonoBehaviour
             _Image.color = new Color(0.35f, 0.35f, 0.35f, 1f);
         }
 
-        int cost = GameManager.Instance.GetUpgradeCosts(_upgradeType);
+        long cost = GameManager.Instance.GetUpgradeCosts(_upgradeType);
 
         _costText.text = GameManager.Instance.IsUpgradeMaxed(_upgradeType) ? "MAX" : NumberFormatter.FormatNumber(cost);
 

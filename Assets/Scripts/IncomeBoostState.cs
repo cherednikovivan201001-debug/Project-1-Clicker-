@@ -18,7 +18,7 @@ public sealed class IncomeBoostState
 
     public int Multiplier(DateTime utcNow) => SecondsRemaining(utcNow) > 0 ? 2 : 1;
 
-    public long Payout(int baseIncome, DateTime utcNow) => (long)baseIncome * Multiplier(utcNow);
+    public long Payout(long baseIncome, DateTime utcNow) => baseIncome * Multiplier(utcNow);
 
     public bool TryActivate(DateTime utcNow)
     {

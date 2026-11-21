@@ -21,11 +21,12 @@ public class GameManager : MonoBehaviour
 
     //private int GetUpgradeLevel = 1;
 
-    public Dictionary<UpgradeType, int> _Upgradescosts = new Dictionary<UpgradeType, int>()
+    public Dictionary<UpgradeType, long> _Upgradescosts =
+    new Dictionary<UpgradeType, long>()
     {
-        {UpgradeType.Pickaxe, 25 },
-        {UpgradeType.Glowe, 75 },
-        {UpgradeType.Cube, 600 }
+    {UpgradeType.Pickaxe, 25L },
+    {UpgradeType.Glowe, 75L },
+    {UpgradeType.Cube, 600L }
     };
 
     public Dictionary<UpgradeType, int> _UpgradeLevels = new Dictionary<UpgradeType, int>()
@@ -80,7 +81,7 @@ public class GameManager : MonoBehaviour
 
     public long MainCurrency => _mainCurrency;
 
-    private int _currentIncome = 1;
+    private long _currentIncome = 1;
 
     private int _totalClicks = 0;
 
@@ -88,11 +89,11 @@ public class GameManager : MonoBehaviour
 
     public float TotalPlayTime => _totalPlayTime;
 
-    private int _clickPowerCost = 100;
+    private long _clickPowerCost = 100;
 
-    public int ClickPowerCost => _clickPowerCost;
+    public long ClickPowerCost => _clickPowerCost;
 
-    public int TotalClicks => _totalClicks;
+    public int   TotalClicks => _totalClicks;
 
     private const string IncomeBoostEndKey = "income_boost_end_utc_ticks";
     private const string DailyClaimDayKey = "daily_claim_day_utc_ticks";
@@ -100,7 +101,7 @@ public class GameManager : MonoBehaviour
     private const string EconomyVersionKey = "economy_balance_version";
     private IncomeBoostState _incomeBoost = new IncomeBoostState();
     private DailyRewardState _dailyReward = new DailyRewardState();
-    public int BaseIncome => _currentIncome;
+    public long BaseIncome => _currentIncome;
     public double IncomeBoostSecondsRemaining => _incomeBoost.SecondsRemaining(System.DateTime.UtcNow);
     public double IncomeBoostCooldownRemaining => _incomeBoost.CooldownRemaining(System.DateTime.UtcNow);
     public long IncomeBoostCost => (long)_currentIncome * EconomyBalance.BoostCostPayouts;
@@ -112,7 +113,7 @@ public class GameManager : MonoBehaviour
     public double DailyRewardWaitSeconds => _dailyReward.SecondsUntilNextClaim(System.DateTime.UtcNow);
     public bool IsClickPowerMaxed => _clickPower == int.MaxValue || _clickPowerLevel == int.MaxValue;
 
-    public long GetDailyRewardAmount(int day)
+    public long GetDailyRewardAmount(long day)
     {
         return EconomyBalance.DailyReward(day, BaseIncome);
     }
@@ -313,7 +314,7 @@ public class GameManager : MonoBehaviour
         if (amount <= 0) return;
         _mainCurrency = _mainCurrency > long.MaxValue - amount ? long.MaxValue : _mainCurrency + amount;
     }
-    public void SpendCurrency(int currency)
+    public void SpendCurrency(long currency)
     {
         _mainCurrency -= currency;
     }
@@ -321,9 +322,8 @@ public class GameManager : MonoBehaviour
     public void RequestUpgrade(UpgradeType type)
     {
         if (IsUpgradeMaxed(type)) return;
-        int costs = _Upgradescosts[type];
 
-
+        long costs = _Upgradescosts[type];
 
         if (_mainCurrency < costs)
         {
@@ -332,27 +332,28 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        int gain = EconomyBalance.UpgradeGain(type, _UpgradeLevels[type]);
-        _currentIncome = (int)System.Math.Min(int.MaxValue, (long)_currentIncome + gain);
+        long gain = EconomyBalance.UpgradeGain(type, _UpgradeLevels[type]);
+
+        _currentIncome += gain;
 
         _UpgradeLevels[type]++;
 
-        _Upgradescosts[type] = EconomyBalance.UpgradeCost(type, _UpgradeLevels[type]);
+        _Upgradescosts[type] =
+            EconomyBalance.UpgradeCost(type, _UpgradeLevels[type]);
 
         SpendCurrency(costs);
 
         AudioManager.Instance.PlayUpgrade();
-        
-        SaveData();
 
+        SaveData();
     }
 
     private void MakeUpgrade(UpgradeType type)
     {
-        int defaultCost = UpgradeCosts(type);
+        long defaultCost = UpgradeCosts(type);
         int currentLevel = _UpgradeLevels[type];
 
-        int finalCost = defaultCost * currentLevel;
+        long finalCost = defaultCost * currentLevel;
         SpendCurrency(finalCost);
 
         _UpgradeLevels[type] ++;
@@ -362,9 +363,9 @@ public class GameManager : MonoBehaviour
     {
         return _mainCurrency >= _Upgradescosts[type];
     }
-    public int UpgradeCosts (UpgradeType type)
-    {   
-        return  _Upgradescosts[type];
+    public long UpgradeCosts(UpgradeType type)
+    {
+        return _Upgradescosts[type];
     }
     private void SaveData()
     {
@@ -376,24 +377,35 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(DailyStreakKey, _dailyReward.Streak);
         PlayerPrefs.SetInt(EconomyVersionKey, EconomyBalance.Version);
         PlayerPrefs.SetString(CurrencyKey, _mainCurrency.ToString());
-        PlayerPrefs.SetInt(CurrentIncomeKey, _currentIncome);
+        PlayerPrefs.SetString(CurrentIncomeKey, _currentIncome.ToString());
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
         PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
-        PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
+        PlayerPrefs.SetString(TotalClicksKey, _totalClicks.ToString());
         PlayerPrefs.SetFloat(TotalPlayTimeKey, _totalPlayTime);
 
 
         PlayerPrefs.SetInt(ClickPowerKey, _clickPower);
         PlayerPrefs.SetInt(CriticalChanceLevelKey, _criticalChanceLevel);
         PlayerPrefs.SetInt(CriticalMultiplierLevelKey, _criticalMultiplierLevel);
-        PlayerPrefs.SetInt(ClickPowerCostKey, _clickPowerCost);
+        PlayerPrefs.SetString(ClickPowerCostKey, _clickPowerCost.ToString());
         PlayerPrefs.SetInt(ClickPowerLevelKey, _clickPowerLevel);
 
-        PlayerPrefs.SetInt(PickaxeCostKey, _Upgradescosts[UpgradeType.Pickaxe]);
-        PlayerPrefs.SetInt(GloweCostKey, _Upgradescosts[UpgradeType.Glowe]);
-        PlayerPrefs.SetInt(CubeCostKey, _Upgradescosts[UpgradeType.Cube]);
-        
+        PlayerPrefs.SetString(
+            PickaxeCostKey,
+            _Upgradescosts[UpgradeType.Pickaxe].ToString()
+        );
+
+        PlayerPrefs.SetString(
+            GloweCostKey,
+            _Upgradescosts[UpgradeType.Glowe].ToString()
+        );
+
+        PlayerPrefs.SetString(
+            CubeCostKey,
+            _Upgradescosts[UpgradeType.Cube].ToString()
+        );
+
 
         PlayerPrefs.SetString(
             LastSaveTimeKey,
@@ -432,7 +444,10 @@ public class GameManager : MonoBehaviour
         _clickPower = PlayerPrefs.GetInt(ClickPowerKey, 1);
         _criticalChanceLevel = System.Math.Max(0, System.Math.Min(ClickRules.MaxChanceLevel, PlayerPrefs.GetInt(CriticalChanceLevelKey, 0)));
         _criticalMultiplierLevel = System.Math.Max(0, System.Math.Min(ClickRules.MaxMultiplierLevel, PlayerPrefs.GetInt(CriticalMultiplierLevelKey, 0)));
-        _clickPowerCost = PlayerPrefs.GetInt(ClickPowerCostKey, 100);
+        long.TryParse(
+    PlayerPrefs.GetString(ClickPowerCostKey, "100"),
+    out _clickPowerCost
+);
         _clickPowerLevel = PlayerPrefs.GetInt(ClickPowerLevelKey, _clickPower);
 
         _Upgradescosts[UpgradeType.Pickaxe] =
@@ -500,7 +515,7 @@ public class GameManager : MonoBehaviour
 
     public bool CanBuyUpgrade(UpgradeType type)
     {
-        int cost = _Upgradescosts[type];
+         long cost = _Upgradescosts[type];
 
         return !IsUpgradeMaxed(type) && _mainCurrency >= cost;
     }
@@ -510,7 +525,7 @@ public class GameManager : MonoBehaviour
         return _currentIncome == int.MaxValue || _UpgradeLevels[type] == int.MaxValue;
     }
 
-    public int GetUpgradeCosts(UpgradeType type)
+    public long GetUpgradeCosts(UpgradeType type)
     {
         return _Upgradescosts[type];
     }
