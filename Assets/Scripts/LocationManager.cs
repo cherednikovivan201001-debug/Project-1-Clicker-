@@ -1,0 +1,166 @@
+using UnityEngine;
+
+public class LocationManager : MonoBehaviour
+{
+    private void Awake()
+    {
+        Instance = this;
+        LoadLocations();
+    }
+    public static LocationManager Instance { get; private set; }
+
+    private LocationType _currentLocation = LocationType.Forest;
+
+    public LocationType CurrentLocation => _currentLocation;
+
+    private bool _desertUnlocked = false;
+    private bool _iceWorldUnlocked = false;
+    private bool _volcanoUnlocked = false;
+    private bool _spaceUnlocked = false;
+
+    private const string DesertUnlockedKey = "desert_unlocked";
+    private const string IceWorldUnlockedKey = "ice_world_unlocked";
+    private const string VolcanoUnlockedKey = "volcano_unlocked";
+    private const string SpaceUnlockedKey = "space_unlocked";
+    private const string CurrentLocationKey = "current_location";
+    public long GetLocationCost(LocationType location)
+    {
+        switch (location)
+        {
+            case LocationType.Forest:
+                return 0L;
+
+            case LocationType.Desert:
+                return 100_000_000_000L;
+
+            case LocationType.IceWorld:
+                return 1_000_000_000_000L;
+
+            case LocationType.Volcano:
+                return 10_000_000_000_000L;
+
+            case LocationType.Space:
+                return 100_000_000_000_000L;
+
+            default:
+                return 0L;
+        }
+    }
+
+    public bool IsLocationUnlocked(LocationType location)
+    {
+        switch (location)
+        {
+            case LocationType.Forest:
+                return true;
+
+            case LocationType.Desert:
+                return _desertUnlocked;
+
+            case LocationType.IceWorld:
+                return _iceWorldUnlocked;
+
+            case LocationType.Volcano:
+                return _volcanoUnlocked;
+
+            case LocationType.Space:
+                return _spaceUnlocked;
+
+            default:
+                return false;
+        }
+    }
+    public bool UnlockLocation(LocationType location)
+    {
+        if (IsLocationUnlocked(location))
+            return false;
+
+        long cost = GetLocationCost(location);
+
+        if (GameManager.Instance.MainCurrency < cost)
+            return false;
+
+        GameManager.Instance.SpendCurrency(cost);
+
+        switch (location)
+        {
+            case LocationType.Desert:
+                _desertUnlocked = true;
+                break;
+
+            case LocationType.IceWorld:
+                _iceWorldUnlocked = true;
+                break;
+
+            case LocationType.Volcano:
+                _volcanoUnlocked = true;
+                break;
+
+            case LocationType.Space:
+                _spaceUnlocked = true;
+                break;
+        }
+
+        SaveLocations();
+
+        return true;
+    }
+    private void SaveLocations()
+    {
+        PlayerPrefs.SetInt(DesertUnlockedKey, _desertUnlocked ? 1 : 0);
+        PlayerPrefs.SetInt(IceWorldUnlockedKey, _iceWorldUnlocked ? 1 : 0);
+        PlayerPrefs.SetInt(VolcanoUnlockedKey, _volcanoUnlocked ? 1 : 0);
+        PlayerPrefs.SetInt(SpaceUnlockedKey, _spaceUnlocked ? 1 : 0);
+
+        PlayerPrefs.Save();
+    }
+
+    private void LoadLocations()
+    {
+        _desertUnlocked = PlayerPrefs.GetInt(DesertUnlockedKey, 0) == 1;
+        _iceWorldUnlocked = PlayerPrefs.GetInt(IceWorldUnlockedKey, 0) == 1;
+        _volcanoUnlocked = PlayerPrefs.GetInt(VolcanoUnlockedKey, 0) == 1;
+        _spaceUnlocked = PlayerPrefs.GetInt(SpaceUnlockedKey, 0) == 1;
+        _currentLocation = (LocationType)PlayerPrefs.GetInt(CurrentLocationKey, 0);
+
+        if (!IsLocationUnlocked(_currentLocation))
+            _currentLocation = LocationType.Forest;
+    }
+
+    public bool SelectLocation(LocationType location)
+    {
+        if (!IsLocationUnlocked(location))
+            return false;
+
+        _currentLocation = location;
+
+        PlayerPrefs.SetInt(CurrentLocationKey, (int)_currentLocation);
+        PlayerPrefs.Save();
+
+        return true;
+    }
+
+    public double GetIncomeMultiplier()
+    {
+        switch (_currentLocation)
+        {
+            case LocationType.Forest:
+                return 1.0;
+
+            case LocationType.Desert:
+                return 1.5;
+
+            case LocationType.IceWorld:
+                return 2.0;
+
+            case LocationType.Volcano:
+                return 3.0;
+
+            case LocationType.Space:
+                return 5.0;
+
+            default:
+                return 1.0;
+        }
+    }
+}

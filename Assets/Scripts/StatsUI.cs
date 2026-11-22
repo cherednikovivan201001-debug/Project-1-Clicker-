@@ -16,7 +16,7 @@ public class StatsUI : MonoBehaviour
         _mainMenuButtons.SetActive(false);
         _statsPanel.SetActive(true);
 
-        Debug.Log("OPEN STATS AFTER: " + _statsPanel.activeSelf);
+        Debug.Log("SAVED CLICKS: " + PlayerPrefs.GetInt("total_clicks", 0));
 
         int totalClicks = PlayerPrefs.GetInt("total_clicks", 0);
         float totalSeconds = PlayerPrefs.GetFloat("total_play_time", 0f);

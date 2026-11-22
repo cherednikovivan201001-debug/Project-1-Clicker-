@@ -107,7 +107,20 @@ public class GameManager : MonoBehaviour
     public long IncomeBoostCost => (long)_currentIncome * EconomyBalance.BoostCostPayouts;
     public int IncomeMultiplier => _incomeBoost.Multiplier(System.DateTime.UtcNow);
     public float IncomeIntervalSeconds => _timeToDo;
-    public long CurrentIncome => _incomeBoost.Payout(_currentIncome, System.DateTime.UtcNow);
+    public long CurrentIncome
+    {
+        get
+        {
+            long income = _incomeBoost.Payout(_currentIncome, System.DateTime.UtcNow);
+
+            if (LocationManager.Instance != null)
+            {
+                income = (long)(income * LocationManager.Instance.GetIncomeMultiplier());
+            }
+
+            return income;
+        }
+    }
     public bool CanClaimDailyReward => _dailyReward.CanClaim(System.DateTime.UtcNow);
     public int DailyRewardDay => _dailyReward.RewardDay(System.DateTime.UtcNow);
     public double DailyRewardWaitSeconds => _dailyReward.SecondsUntilNextClaim(System.DateTime.UtcNow);
@@ -271,8 +284,6 @@ public class GameManager : MonoBehaviour
             AddCurrency();
             _timer = 0;
         }
-
-        _totalPlayTime += Time.unscaledDeltaTime;
     }
 
     
@@ -381,7 +392,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
         PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
-        PlayerPrefs.SetString(TotalClicksKey, _totalClicks.ToString());
+        PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
         PlayerPrefs.SetFloat(TotalPlayTimeKey, _totalPlayTime);
 
 
@@ -439,25 +450,31 @@ public class GameManager : MonoBehaviour
 		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
         _totalClicks = PlayerPrefs.GetInt(TotalClicksKey, 0);
+        Debug.Log("LOADED TOTAL CLICKS: " + _totalClicks);
         _totalPlayTime = PlayerPrefs.GetFloat(TotalPlayTimeKey, 0f);
 
-        _clickPower = PlayerPrefs.GetInt(ClickPowerKey, 1);
-        _criticalChanceLevel = System.Math.Max(0, System.Math.Min(ClickRules.MaxChanceLevel, PlayerPrefs.GetInt(CriticalChanceLevelKey, 0)));
-        _criticalMultiplierLevel = System.Math.Max(0, System.Math.Min(ClickRules.MaxMultiplierLevel, PlayerPrefs.GetInt(CriticalMultiplierLevelKey, 0)));
-        long.TryParse(
-    PlayerPrefs.GetString(ClickPowerCostKey, "100"),
-    out _clickPowerCost
-);
         _clickPowerLevel = PlayerPrefs.GetInt(ClickPowerLevelKey, _clickPower);
 
+        _clickPowerCost =
+            EconomyBalance.ClickPowerCost(_clickPowerLevel);
+
         _Upgradescosts[UpgradeType.Pickaxe] =
-        PlayerPrefs.GetInt(PickaxeCostKey, 25);
+    EconomyBalance.UpgradeCost(
+        UpgradeType.Pickaxe,
+        _UpgradeLevels[UpgradeType.Pickaxe]
+    );
 
         _Upgradescosts[UpgradeType.Glowe] =
-            PlayerPrefs.GetInt(GloweCostKey, 50);
+            EconomyBalance.UpgradeCost(
+                UpgradeType.Glowe,
+                _UpgradeLevels[UpgradeType.Glowe]
+            );
 
         _Upgradescosts[UpgradeType.Cube] =
-            PlayerPrefs.GetInt(CubeCostKey, 100);
+            EconomyBalance.UpgradeCost(
+                UpgradeType.Cube,
+                _UpgradeLevels[UpgradeType.Cube]
+            );
 
         // Keep currency, click power and levels; migrate prices and grant any improved income.
         if (PlayerPrefs.GetInt(EconomyVersionKey, 0) < EconomyBalance.Version)
@@ -577,7 +594,11 @@ public class GameManager : MonoBehaviour
 
     public void RegisterClick()
     {
-        if (_totalClicks < int.MaxValue) _totalClicks++;
+        if (_totalClicks < int.MaxValue)
+            _totalClicks++;
+
+        PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
+        PlayerPrefs.Save();
 
         Debug.Log("Total Clicks: " + _totalClicks);
 

@@ -26,7 +26,7 @@ public class AchievementsUI : MonoBehaviour
     }
     private void UpdateAchievements()
     {
-        int clicks = GameManager.Instance.TotalClicks;
+        int clicks = PlayerPrefs.GetInt("total_clicks", 0);
 
         UpdateAchievementText(_firstStepsText, "First Steps", clicks, 10);
         UpdateAchievementText(_clickMasterText, "Click Master", clicks, 50);
