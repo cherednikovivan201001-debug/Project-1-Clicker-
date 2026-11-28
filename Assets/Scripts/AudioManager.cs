@@ -62,23 +62,38 @@ public class AudioManager : MonoBehaviour
 
     private void ApplyVolume()
     {
-        _audioSource.volume = _soundEnabled ? _sfxVolume : 0f;
+        if (_audioSource != null)
+        {
+            _audioSource.volume = _soundEnabled ? _sfxVolume : 0f;
+        }
 
-        _musicSource.volume = _soundEnabled ? _musicVolume : 0f;
+        if (_musicSource != null)
+        {
+            _musicSource.volume = _soundEnabled ? _musicVolume : 0f;
+        }
     }
 
     public void PlayClick()
     {
-        _audioSource.PlayOneShot(_clickSound);
+        if (_audioSource != null && _clickSound != null)
+        {
+            _audioSource.PlayOneShot(_clickSound);
+        }
     }
 
     public void PlayUpgrade()
     {
-        _audioSource.PlayOneShot(_upgradeSound);
+        if (_audioSource != null && _upgradeSound != null)
+        {
+            _audioSource.PlayOneShot(_upgradeSound);
+        }
     }
 
     public void PlayCritical()
     {
-        _audioSource.PlayOneShot(_criticalSound);
+        if (_audioSource != null && _criticalSound != null)
+        {
+            _audioSource.PlayOneShot(_criticalSound);
+        }
     }
 }

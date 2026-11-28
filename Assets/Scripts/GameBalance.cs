@@ -13,6 +13,8 @@ public class GameBalance : MonoBehaviour
         if (_balancedText == null || _incomeText == null || GameManager.Instance == null)
             return;
 
+        Debug.Log("CURRENT INCOME = " + GameManager.Instance.CurrentIncome);
+
         _balancedText.text =
      $"Balance: {NumberFormatter.FormatNumber(GameManager.Instance.MainCurrency)}";
 

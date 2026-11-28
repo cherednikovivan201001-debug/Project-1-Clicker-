@@ -1,13 +1,29 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class LocationManager : MonoBehaviour
 {
     private void Awake()
     {
         Instance = this;
+
         LoadLocations();
+
+        if (_locationBackground != null)
+        {
+            UpdateBackground();
+        }
     }
+
     public static LocationManager Instance { get; private set; }
+
+    [SerializeField] private Image _locationBackground;
+
+    [SerializeField] private Sprite _forestBackground;
+    [SerializeField] private Sprite _desertBackground;
+    [SerializeField] private Sprite _iceWorldBackground;
+    [SerializeField] private Sprite _volcanoBackground;
+    [SerializeField] private Sprite _spaceBackground;
 
     private LocationType _currentLocation = LocationType.Forest;
 
@@ -134,13 +150,15 @@ public class LocationManager : MonoBehaviour
 
         _currentLocation = location;
 
+        UpdateBackground();
+
         PlayerPrefs.SetInt(CurrentLocationKey, (int)_currentLocation);
         PlayerPrefs.Save();
 
         return true;
     }
 
-    public double GetIncomeMultiplier()
+    public double GetLocationMultiplier()
     {
         switch (_currentLocation)
         {
@@ -161,6 +179,38 @@ public class LocationManager : MonoBehaviour
 
             default:
                 return 1.0;
+        }
+    }
+
+    private void UpdateBackground()
+    {
+        if (_locationBackground == null)
+        {
+            Debug.LogWarning("Location Background is not assigned!");
+            return;
+        }
+
+        switch (_currentLocation)
+        {
+            case LocationType.Forest:
+                _locationBackground.sprite = _forestBackground;
+                break;
+
+            case LocationType.Desert:
+                _locationBackground.sprite = _desertBackground;
+                break;
+
+            case LocationType.IceWorld:
+                _locationBackground.sprite = _iceWorldBackground;
+                break;
+
+            case LocationType.Volcano:
+                _locationBackground.sprite = _volcanoBackground;
+                break;
+
+            case LocationType.Space:
+                _locationBackground.sprite = _spaceBackground;
+                break;
         }
     }
 }

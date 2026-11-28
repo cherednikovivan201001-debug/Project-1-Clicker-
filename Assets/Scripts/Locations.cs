@@ -29,6 +29,7 @@ public class LocationsUI : MonoBehaviour
     public void SelectForest()
     {
         LocationManager.Instance.SelectLocation(LocationType.Forest);
+        UpdateAllLocationsUI();
     }
     private void UpdateForestUI()
     {
@@ -40,10 +41,6 @@ public class LocationsUI : MonoBehaviour
         {
             _forestButtonText.text = "SELECT";
         }
-
-        UpdateAllLocationsUI();
-
-
     }
 
     public void BuyDesert()

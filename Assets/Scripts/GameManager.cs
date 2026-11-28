@@ -73,14 +73,36 @@ public class GameManager : MonoBehaviour
 
     public ClickResult PerformClick(double roll)
     {
-        var result = ClickRules.Roll(ClickPower, _criticalChanceLevel, _criticalMultiplierLevel, roll);
-        CreditCurrency(result.Amount);
+        var result = ClickRules.Roll(
+            ClickPower,
+            _criticalChanceLevel,
+            _criticalMultiplierLevel,
+            roll
+        );
+
+        double locationMultiplier = 1.0;
+
+        if (LocationManager.Instance != null)
+        {
+            locationMultiplier = LocationManager.Instance.GetLocationMultiplier();
+        }
+
+        long finalAmount = (long)(result.Amount * locationMultiplier);
+
+        CreditCurrency(finalAmount);
+
         RegisterClick();
-        return result;
+
+        return new ClickResult
+        {
+            Kind = result.Kind,
+            Multiplier = result.Multiplier,
+            Amount = finalAmount
+        };
     }
 
     public long MainCurrency => _mainCurrency;
-
+        
     private long _currentIncome = 1;
 
     private int _totalClicks = 0;
@@ -115,7 +137,7 @@ public class GameManager : MonoBehaviour
 
             if (LocationManager.Instance != null)
             {
-                income = (long)(income * LocationManager.Instance.GetIncomeMultiplier());
+                income = (long)(income * LocationManager.Instance.GetLocationMultiplier());
             }
 
             return income;
@@ -256,14 +278,11 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
-        //RestoreUpgradeLevels();   
-
-        LoadData(); 
+        LoadData();
 
         CalculateOfflineIncome();
-        _loaded = true;
 
-        //RestoreUpgradeCosts();
+        _loaded = true;
 
         SaveData();
     }
