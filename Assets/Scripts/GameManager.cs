@@ -349,33 +349,9 @@ public class GameManager : MonoBehaviour
         _mainCurrency -= currency;
     }
 
-    public void RequestUpgrade(UpgradeType type)
+    public bool IsUpgradeMaxed(UpgradeType type)
     {
-        if (IsUpgradeMaxed(type)) return;
-
-        long costs = _Upgradescosts[type];
-
-        if (_mainCurrency < costs)
-        {
-            Debug.Log("Not enough currency to upgrade");
-            MessageUI.Instance.ShownotEnoughMoney();
-            return;
-        }
-
-        long gain = EconomyBalance.UpgradeGain(type, _UpgradeLevels[type]);
-
-        _currentIncome += gain;
-
-        _UpgradeLevels[type]++;
-
-        _Upgradescosts[type] =
-            EconomyBalance.UpgradeCost(type, _UpgradeLevels[type]);
-
-        SpendCurrency(costs);
-
-        AudioManager.Instance.PlayUpgrade();
-
-        SaveData();
+        return _UpgradeLevels[type] == int.MaxValue;
     }
 
     private void MakeUpgrade(UpgradeType type)
@@ -462,12 +438,17 @@ public class GameManager : MonoBehaviour
         {
             _mainCurrency = PlayerPrefs.GetInt(CurrencyKey, 0);
         }
-        _currentIncome = PlayerPrefs.GetInt(CurrentIncomeKey, 1);
-
+        string savedIncome = PlayerPrefs.GetString(CurrentIncomeKey, "1");
 
         _UpgradeLevels[UpgradeType.Pickaxe] = PlayerPrefs.GetInt(PickaxeLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
+
+        _currentIncome = EconomyBalance.IncomeForLevels(
+    _UpgradeLevels[UpgradeType.Pickaxe],
+    _UpgradeLevels[UpgradeType.Glowe],
+    _UpgradeLevels[UpgradeType.Cube]
+);
         _totalClicks = PlayerPrefs.GetInt(TotalClicksKey, 0);
         Debug.Log("LOADED TOTAL CLICKS: " + _totalClicks);
         _totalPlayTime = PlayerPrefs.GetFloat(TotalPlayTimeKey, 0f);
@@ -556,11 +537,6 @@ public class GameManager : MonoBehaviour
         return !IsUpgradeMaxed(type) && _mainCurrency >= cost;
     }
 
-    public bool IsUpgradeMaxed(UpgradeType type)
-    {
-        return _currentIncome == int.MaxValue || _UpgradeLevels[type] == int.MaxValue;
-    }
-
     public long GetUpgradeCosts(UpgradeType type)
     {
         return _Upgradescosts[type];
@@ -622,6 +598,36 @@ public class GameManager : MonoBehaviour
         Debug.Log("Total Clicks: " + _totalClicks);
 
         AchievementManager.Instance.CheckAchievements(_totalClicks);
+    }
+
+    public void RequestUpgrade(UpgradeType type)
+    {
+        if (IsUpgradeMaxed(type))
+            return;
+
+        long costs = _Upgradescosts[type];
+
+        if (_mainCurrency < costs)
+        {
+            Debug.Log("Not enough currency to upgrade");
+            MessageUI.Instance.ShownotEnoughMoney();
+            return;
+        }
+
+        long gain = EconomyBalance.UpgradeGain(type, _UpgradeLevels[type]);
+
+        _currentIncome += gain;
+
+        _UpgradeLevels[type]++;
+
+        _Upgradescosts[type] =
+            EconomyBalance.UpgradeCost(type, _UpgradeLevels[type]);
+
+        SpendCurrency(costs);
+
+        AudioManager.Instance.PlayUpgrade();
+
+        SaveData();
     }
 
     public void RequestMultipleUpgrades(UpgradeType type)
