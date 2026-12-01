@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections;
 
 public class LocationManager : MonoBehaviour
 {
@@ -18,6 +19,8 @@ public class LocationManager : MonoBehaviour
     public static LocationManager Instance { get; private set; }
 
     [SerializeField] private Image _locationBackground;
+
+    [SerializeField] private float _backgroundFadeDuration = 0.4f;
 
     [SerializeField] private Sprite _forestBackground;
     [SerializeField] private Sprite _desertBackground;
@@ -150,7 +153,7 @@ public class LocationManager : MonoBehaviour
 
         _currentLocation = location;
 
-        UpdateBackground();
+        StartCoroutine(ChangeBackgroundSmoothly());
 
         PlayerPrefs.SetInt(CurrentLocationKey, (int)_currentLocation);
         PlayerPrefs.Save();
@@ -212,5 +215,44 @@ public class LocationManager : MonoBehaviour
                 _locationBackground.sprite = _spaceBackground;
                 break;
         }
+    }
+
+    private IEnumerator ChangeBackgroundSmoothly()
+    {
+        float time = 0f;
+
+        while (time < _backgroundFadeDuration)
+        {
+            time += Time.deltaTime;
+
+            float alpha = 1f - (time / _backgroundFadeDuration);
+
+            Color color = _locationBackground.color;
+            color.a = alpha;
+            _locationBackground.color = color;
+
+            yield return null;
+        }
+
+        UpdateBackground();
+
+        time = 0f;
+
+        while (time < _backgroundFadeDuration)
+        {
+            time += Time.deltaTime;
+
+            float alpha = time / _backgroundFadeDuration;
+
+            Color color = _locationBackground.color;
+            color.a = alpha;
+            _locationBackground.color = color;
+
+            yield return null;
+        }
+
+        Color finalColor = _locationBackground.color;
+        finalColor.a = 1f;
+        _locationBackground.color = finalColor;
     }
 }
