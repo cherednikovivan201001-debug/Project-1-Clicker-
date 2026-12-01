@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 using System.Collections;
 
@@ -7,6 +8,12 @@ public class AchievementManager : MonoBehaviour
     public static AchievementManager Instance { get; private set; }
 
     [SerializeField] private TMP_Text _achievementText;
+
+    [SerializeField] private Slider _achievementProgressBar;
+
+    [SerializeField] private TMP_Text _nextAchievementText;
+
+    [SerializeField] private TMP_Text _achievementProgressText;
 
     private bool _firstStepsUnlocked = false;
 
@@ -58,7 +65,7 @@ public class AchievementManager : MonoBehaviour
 
         _clickGodUnlocked = PlayerPrefs.GetInt(ClickGodKey, 0) == 1;
 
-        _clickLegendUnlocked = PlayerPrefs.GetInt(ClickChampionKey, 0) == 1;
+        _clickLegendUnlocked = PlayerPrefs.GetInt(ClickLegendKey, 0) == 1;
 
         _clickLeaderUnlocked = PlayerPrefs.GetInt(ClickLeaderKey, 0) == 1;
 
@@ -75,11 +82,13 @@ public class AchievementManager : MonoBehaviour
 
 
         _achievementText.text = "";
+        UpdateAchievementProgress(PlayerPrefs.GetInt("total_clicks", 0));
     }
 
     public void CheckAchievements(int totalClicks)
     {
         Debug.Log("Checking achievement. Clicks: " + totalClicks);
+        UpdateAchievementProgress(totalClicks);
 
         if (totalClicks >= 10 && !_firstStepsUnlocked)
         {
@@ -170,6 +179,81 @@ public class AchievementManager : MonoBehaviour
         yield return new WaitForSeconds(2f);
 
         _achievementText.text = "";
+    }
+
+    private void UpdateAchievementProgress(int totalClicks)
+    {
+        if (_achievementProgressBar == null || _nextAchievementText == null || _achievementProgressText == null)
+        {
+            return;
+        }
+
+        totalClicks = Mathf.Max(0, totalClicks);
+        int target;
+        string achievementName;
+
+        if (totalClicks < 10)
+        {
+            target = 10;
+            achievementName = "First Steps";
+        }
+        else if (totalClicks < 50)
+        {
+            target = 50;
+            achievementName = "Click Master";
+        }
+        else if (totalClicks < 250)
+        {
+            target = 250;
+            achievementName = "Click God";
+        }
+        else if (totalClicks < 500)
+        {
+            target = 500;
+            achievementName = "Click Legend";
+        }
+        else if (totalClicks < 1000)
+        {
+            target = 1000;
+            achievementName = "Click Leader";
+        }
+        else if (totalClicks < 1250)
+        {
+            target = 1250;
+            achievementName = "Click Champion";
+        }
+        else if (totalClicks < 1750)
+        {
+            target = 1750;
+            achievementName = "Click Hero";
+        }
+        else if (totalClicks < 2500)
+        {
+            target = 2500;
+            achievementName = "Click Hacker";
+        }
+        else if (totalClicks < 5000)
+        {
+            target = 5000;
+            achievementName = "Click Dominator";
+        }
+        else if (totalClicks < 10000)
+        {
+            target = 10000;
+            achievementName = "Click Overlord";
+        }
+        else
+        {
+            _achievementProgressBar.SetValueWithoutNotify(1f);
+            _nextAchievementText.text = "All Achievements Completed!";
+            _achievementProgressText.text = "10000 / 10000 (100%)";
+            return;
+        }
+
+        float progress = (float)totalClicks / target;
+        _achievementProgressBar.SetValueWithoutNotify(progress);
+        _nextAchievementText.text = "Next: " + achievementName;
+        _achievementProgressText.text = $"{totalClicks} / {target} ({totalClicks * 100 / target}%)";
     }
 
 }
