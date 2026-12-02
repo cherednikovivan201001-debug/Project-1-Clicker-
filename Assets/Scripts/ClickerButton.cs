@@ -7,6 +7,8 @@ public class ClickerButton : MonoBehaviour
 
     [SerializeField] private FloatingIncome _floatingIncome;
 
+    [SerializeField] private ParticleSystem _criticalParticles;
+
     private void Awake()
     {
         _originalScale = transform.localScale;
@@ -18,13 +20,17 @@ public class ClickerButton : MonoBehaviour
 
         ClickResult result = GameManager.Instance.PerformClick(Random.value);
 
-        bool isCritical = result.Kind != ClickKind.Normal;
-
-        if (isCritical)
+        if (result.Kind == ClickKind.Critical)
         {
-            Debug.Log(result.Kind + " x" + result.Multiplier + ": " + result.Amount);
+            Debug.Log("Critical x" + result.Multiplier + ": " + result.Amount);
+            AudioManager.Instance.PlayCritical();
 
-            AudioManager.Instance.PlayCritical(); 
+            _criticalParticles.Play();
+        }
+        else if (result.Kind == ClickKind.Lucky)
+        {
+            Debug.Log("Lucky x" + result.Multiplier + ": " + result.Amount);
+            AudioManager.Instance.PlayLucky();
         }
         else
         {

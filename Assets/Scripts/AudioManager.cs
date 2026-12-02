@@ -9,8 +9,12 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioSource _musicSource;
 
     [SerializeField] private AudioClip _clickSound;
+
     [SerializeField] private AudioClip _upgradeSound;
+
     [SerializeField] private AudioClip _criticalSound;
+
+    [SerializeField] private AudioClip _luckySound;
 
     private float _sfxVolume = 1f;
     private float _musicVolume = 1f;
@@ -94,6 +98,14 @@ public class AudioManager : MonoBehaviour
         if (_audioSource != null && _criticalSound != null)
         {
             _audioSource.PlayOneShot(_criticalSound);
+        }
+    }
+
+    public void PlayLucky()
+    {
+        if (_audioSource != null && _luckySound != null)
+        {
+            _audioSource.PlayOneShot(_luckySound);
         }
     }
 }
