@@ -7,7 +7,7 @@ public class ClickerButton : MonoBehaviour
 
     [SerializeField] private FloatingIncome _floatingIncome;
 
-    [SerializeField] private ParticleSystem _criticalParticles;
+    [SerializeField] private GameObject _criticalEffect;
 
     private void Awake()
     {
@@ -25,7 +25,7 @@ public class ClickerButton : MonoBehaviour
             Debug.Log("Critical x" + result.Multiplier + ": " + result.Amount);
             AudioManager.Instance.PlayCritical();
 
-            _criticalParticles.Play();
+            StartCoroutine(ShowCriticalEffect());
         }
         else if (result.Kind == ClickKind.Lucky)
         {
@@ -39,8 +39,7 @@ public class ClickerButton : MonoBehaviour
 
 
         _floatingIncome.Show(result.Amount, result.Kind, result.Multiplier);
-
-        StopAllCoroutines();    
+ 
         StartCoroutine(ClickerAnimation());
     }
 
@@ -52,4 +51,29 @@ public class ClickerButton : MonoBehaviour
 
         transform.localScale = _originalScale;
     }
+
+    private IEnumerator ShowCriticalEffect()
+    {
+        _criticalEffect.SetActive(true);
+
+        _criticalEffect.transform.localScale = Vector3.one * 0.5f;
+
+        float time = 0f;
+        float duration = 0.3f;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+
+            float progress = time / duration;
+
+            _criticalEffect.transform.localScale =
+                Vector3.Lerp(Vector3.one * 0.5f, Vector3.one * 1.3f, progress);
+
+            yield return null;
+        }
+
+        _criticalEffect.SetActive(false);
+    }
 }
+
