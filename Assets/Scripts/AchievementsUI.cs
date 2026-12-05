@@ -1,59 +1,67 @@
-using UnityEngine;
 using TMPro;
+using UnityEngine;
 
 public class AchievementsUI : MonoBehaviour
 {
     [SerializeField] private GameObject _achievementsPanel;
+    [SerializeField] private TMP_Text[] _milestoneTexts;
+
+    private AchievementManager _manager;
 
     public bool IsOpen => _achievementsPanel != null && _achievementsPanel.activeInHierarchy;
 
-    [SerializeField] private TMP_Text _firstStepsText;
-    [SerializeField] private TMP_Text _clickMasterText;
-    [SerializeField] private TMP_Text _clickGodText;
-    [SerializeField] private TMP_Text _clickLegendText;
-    [SerializeField] private TMP_Text _clickLeaderText;
-    [SerializeField] private TMP_Text _clickChampionText;
-    [SerializeField] private TMP_Text _clickHeroText;
-    [SerializeField] private TMP_Text _clickHackerText;
-    [SerializeField] private TMP_Text _clickDominatorText;
-    [SerializeField] private TMP_Text _clickOverlordText;
     public void OpenPanel()
     {
+        if (_achievementsPanel == null)
+            return;
+
         _achievementsPanel.SetActive(true);
         _achievementsPanel.transform.SetAsLastSibling();
 
-        UpdateAchievements();
-    }
-    private void UpdateAchievements()
-    {
-        int clicks = PlayerPrefs.GetInt("total_clicks", 0);
-
-        UpdateAchievementText(_firstStepsText, "First Steps", clicks, 10);
-        UpdateAchievementText(_clickMasterText, "Click Master", clicks, 50);
-        UpdateAchievementText(_clickGodText, "Click God", clicks, 250);
-        UpdateAchievementText(_clickLegendText, "Click Legend", clicks, 500);
-        UpdateAchievementText(_clickLeaderText, "Click Leader", clicks, 1000);
-
-        UpdateAchievementText(_clickHeroText, "Click Hero", clicks, 1750);
-        UpdateAchievementText(_clickHackerText, "Click Hacker", clicks, 2500);
-        UpdateAchievementText(_clickChampionText, "Click Champion", clicks, 1250);
-        UpdateAchievementText(_clickDominatorText, "Click Dominator", clicks, 5000);
-        UpdateAchievementText(_clickOverlordText, "Click Overlord", clicks, 10000);
-    }
-
-    private void UpdateAchievementText(TMP_Text text, string achievementName, int clicks, int target)
-    {
-        if (clicks >= target)
+        Unsubscribe();
+        _manager = AchievementManager.Instance;
+        if (_manager != null)
         {
-            text.text = achievementName + "\nUNLOCKED";
-        }
-        else
-        {
-            text.text = achievementName + "\n" + clicks + " / " + target + " clicks";
+            _manager.ProgressChanged += Refresh;
+            Refresh();
         }
     }
+
     public void ClosePanel()
     {
-        _achievementsPanel.SetActive(false);
+        Unsubscribe();
+        if (_achievementsPanel != null)
+            _achievementsPanel.SetActive(false);
+    }
+
+    private void OnDisable()
+    {
+        Unsubscribe();
+    }
+
+    private void Unsubscribe()
+    {
+        if (_manager != null)
+            _manager.ProgressChanged -= Refresh;
+        _manager = null;
+    }
+
+    private void Refresh()
+    {
+        if (!IsOpen || _milestoneTexts == null)
+            return;
+
+        int count = Mathf.Min(_milestoneTexts.Length, AchievementManager.Milestones.Count);
+        for (int i = 0; i < count; i++)
+        {
+            TMP_Text label = _milestoneTexts[i];
+            if (label == null)
+                continue;
+
+            var achievement = AchievementManager.Milestones[i];
+            label.text = _manager.IsUnlocked(achievement)
+                ? $"{achievement.Name}\nUNLOCKED ({achievement.Target} clicks)"
+                : $"{achievement.Name}\n{_manager.TotalClicks} / {achievement.Target} clicks";
+        }
     }
 }

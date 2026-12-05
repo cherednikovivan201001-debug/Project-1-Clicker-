@@ -31,15 +31,29 @@ public class GameManager : MonoBehaviour
     {
     {UpgradeType.Pickaxe, 25L },
     {UpgradeType.Glowe, 75L },
-    {UpgradeType.Cube, 600L }
+    {UpgradeType.Cube, 600L },
+    {UpgradeType.Factory, 1L },
+    {UpgradeType.Laboratory, 1L },
+    {UpgradeType.Robot, 1L },
+    {UpgradeType.SpaceStation, 1L },
+    {UpgradeType.QuantumCore, 1L },
+    {UpgradeType.GalaxyGenerator, 1L },
+    {UpgradeType.BlackHole, 1L }
     };
 
     public Dictionary<UpgradeType, int> _UpgradeLevels = new Dictionary<UpgradeType, int>()
-    {
-       {UpgradeType.Pickaxe, 1},
-       {UpgradeType.Glowe, 1},
-       {UpgradeType.Cube, 1},
-    };
+{
+    {UpgradeType.Pickaxe, 1},
+    {UpgradeType.Glowe, 1},
+    {UpgradeType.Cube, 1},
+    {UpgradeType.Factory, 1},
+    {UpgradeType.Laboratory, 1},
+    {UpgradeType.Robot, 1},
+    {UpgradeType.SpaceStation, 1},
+    {UpgradeType.QuantumCore, 1},
+    {UpgradeType.GalaxyGenerator, 1},
+    {UpgradeType.BlackHole, 1},
+};
 
 
     private long _mainCurrency = 0;
@@ -123,11 +137,17 @@ public class GameManager : MonoBehaviour
     public int   TotalClicks => _totalClicks;
 
     private const string IncomeBoostEndKey = "income_boost_end_utc_ticks";
+
     private const string DailyClaimDayKey = "daily_claim_day_utc_ticks";
+
     private const string DailyStreakKey = "daily_reward_streak";
+
     private const string EconomyVersionKey = "economy_balance_version";
+
     private IncomeBoostState _incomeBoost = new IncomeBoostState();
+
     private DailyRewardState _dailyReward = new DailyRewardState();
+
     public long BaseIncome => _currentIncome;
     public double IncomeBoostSecondsRemaining => _incomeBoost.SecondsRemaining(System.DateTime.UtcNow);
     public double IncomeBoostCooldownRemaining => _incomeBoost.CooldownRemaining(System.DateTime.UtcNow);
@@ -177,6 +197,8 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        AchievementManager.Instance?.LoadProgress(_totalClicks);
+
         gameObject.AddComponent<BoostsMenu>();
         gameObject.AddComponent<DailyRewardsMenu>();
         gameObject.AddComponent<CriticalUpgradesMenu>();
@@ -187,6 +209,20 @@ public class GameManager : MonoBehaviour
     public const string GloweLvlKey = "GloweLvl";
 
     public const string CubeLvlKey = "CubeLvl";
+
+    public const string FactoryLvlKey = "FactoryLvl";
+
+    public const string LaboratoryLvlKey = "LaboratoryLvl";
+
+    public const string RobotLvlKey = "RobotLvl";
+
+    public const string SpaceStationLvlKey = "SpaceStationLvl";
+
+    public const string QuantumCoreLvlKey = "QuantumCoreLvl";
+
+    public const string GalaxyGeneratorLvlKey = "GalaxyGeneratorLvl";
+
+    public const string BlackHoleLvlKey = "BlackHoleLvl";
 
     private const string CurrencyKey = "main_currency";
 
@@ -390,6 +426,13 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetString(CurrencyKey, _mainCurrency.ToString());
         PlayerPrefs.SetString(CurrentIncomeKey, _currentIncome.ToString());
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
+        PlayerPrefs.SetInt(FactoryLvlKey, _UpgradeLevels[UpgradeType.Factory]);
+        PlayerPrefs.SetInt(LaboratoryLvlKey, _UpgradeLevels[UpgradeType.Laboratory]);
+        PlayerPrefs.SetInt(RobotLvlKey, _UpgradeLevels[UpgradeType.Robot]);
+        PlayerPrefs.SetInt(SpaceStationLvlKey, _UpgradeLevels[UpgradeType.SpaceStation]);
+        PlayerPrefs.SetInt(QuantumCoreLvlKey, _UpgradeLevels[UpgradeType.QuantumCore]);
+        PlayerPrefs.SetInt(GalaxyGeneratorLvlKey, _UpgradeLevels[UpgradeType.GalaxyGenerator]);
+        PlayerPrefs.SetInt(BlackHoleLvlKey, _UpgradeLevels[UpgradeType.BlackHole]);
         PlayerPrefs.SetInt(CubeLvlKey, _UpgradeLevels[UpgradeType.Cube]);
         PlayerPrefs.SetInt(GloweLvlKey, _UpgradeLevels[UpgradeType.Glowe]);
         PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
@@ -448,12 +491,29 @@ public class GameManager : MonoBehaviour
         _UpgradeLevels[UpgradeType.Pickaxe] = PlayerPrefs.GetInt(PickaxeLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Glowe] = PlayerPrefs.GetInt(GloweLvlKey, 1);
 		_UpgradeLevels[UpgradeType.Cube] = PlayerPrefs.GetInt(CubeLvlKey, 1);
+        _UpgradeLevels[UpgradeType.Factory] = PlayerPrefs.GetInt(FactoryLvlKey, 1);
+        _UpgradeLevels[UpgradeType.Laboratory] = PlayerPrefs.GetInt(LaboratoryLvlKey, 1);
+        _UpgradeLevels[UpgradeType.Robot] = PlayerPrefs.GetInt(RobotLvlKey, 1);
+        _UpgradeLevels[UpgradeType.SpaceStation] = PlayerPrefs.GetInt(SpaceStationLvlKey, 1);
+        _UpgradeLevels[UpgradeType.QuantumCore] = PlayerPrefs.GetInt(QuantumCoreLvlKey, 1);
+        _UpgradeLevels[UpgradeType.GalaxyGenerator] = PlayerPrefs.GetInt(GalaxyGeneratorLvlKey, 1);
+        _UpgradeLevels[UpgradeType.BlackHole] = PlayerPrefs.GetInt(BlackHoleLvlKey, 1);
 
         _currentIncome = EconomyBalance.IncomeForLevels(
     _UpgradeLevels[UpgradeType.Pickaxe],
     _UpgradeLevels[UpgradeType.Glowe],
-    _UpgradeLevels[UpgradeType.Cube]
+    _UpgradeLevels[UpgradeType.Cube],
+    _UpgradeLevels[UpgradeType.Factory],
+    _UpgradeLevels[UpgradeType.Laboratory],
+    _UpgradeLevels[UpgradeType.Robot],
+    _UpgradeLevels[UpgradeType.SpaceStation],
+    _UpgradeLevels[UpgradeType.QuantumCore],
+    _UpgradeLevels[UpgradeType.GalaxyGenerator],
+    _UpgradeLevels[UpgradeType.BlackHole]
 );
+
+
+
         _totalClicks = PlayerPrefs.GetInt(TotalClicksKey, 0);
         Debug.Log("LOADED TOTAL CLICKS: " + _totalClicks);
         _totalPlayTime = PlayerPrefs.GetFloat(TotalPlayTimeKey, 0f);
@@ -480,6 +540,47 @@ public class GameManager : MonoBehaviour
                 UpgradeType.Cube,
                 _UpgradeLevels[UpgradeType.Cube]
             );
+        _Upgradescosts[UpgradeType.Factory] =
+    EconomyBalance.UpgradeCost(
+        UpgradeType.Factory,
+        _UpgradeLevels[UpgradeType.Factory]
+    );
+
+        _Upgradescosts[UpgradeType.Laboratory] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.Laboratory,
+                _UpgradeLevels[UpgradeType.Laboratory]
+            );
+
+        _Upgradescosts[UpgradeType.Robot] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.Robot,
+                _UpgradeLevels[UpgradeType.Robot]
+            );
+
+        _Upgradescosts[UpgradeType.SpaceStation] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.SpaceStation,
+                _UpgradeLevels[UpgradeType.SpaceStation]
+            );
+
+        _Upgradescosts[UpgradeType.QuantumCore] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.QuantumCore,
+                _UpgradeLevels[UpgradeType.QuantumCore]
+            );
+
+        _Upgradescosts[UpgradeType.GalaxyGenerator] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.GalaxyGenerator,
+                _UpgradeLevels[UpgradeType.GalaxyGenerator]
+            );
+
+        _Upgradescosts[UpgradeType.BlackHole] =
+            EconomyBalance.UpgradeCost(
+                UpgradeType.BlackHole,
+                _UpgradeLevels[UpgradeType.BlackHole]
+            );  
 
         // Keep currency, click power and levels; migrate prices and grant any improved income.
         if (PlayerPrefs.GetInt(EconomyVersionKey, 0) < EconomyBalance.Version)
@@ -491,8 +592,21 @@ public class GameManager : MonoBehaviour
             }
             _clickPowerLevel = System.Math.Max(1, _clickPowerLevel);
             _clickPowerCost = EconomyBalance.ClickPowerCost(_clickPowerLevel);
-            _currentIncome = System.Math.Max(_currentIncome, EconomyBalance.IncomeForLevels(
-                _UpgradeLevels[UpgradeType.Pickaxe], _UpgradeLevels[UpgradeType.Glowe], _UpgradeLevels[UpgradeType.Cube]));
+            _currentIncome = System.Math.Max(
+                _currentIncome,
+                EconomyBalance.IncomeForLevels(
+                    _UpgradeLevels[UpgradeType.Pickaxe],
+                    _UpgradeLevels[UpgradeType.Glowe],
+                    _UpgradeLevels[UpgradeType.Cube],
+                    _UpgradeLevels[UpgradeType.Factory],
+                    _UpgradeLevels[UpgradeType.Laboratory],
+                    _UpgradeLevels[UpgradeType.Robot],
+                    _UpgradeLevels[UpgradeType.SpaceStation],
+                    _UpgradeLevels[UpgradeType.QuantumCore],
+                    _UpgradeLevels[UpgradeType.GalaxyGenerator],
+                    _UpgradeLevels[UpgradeType.BlackHole]
+                )
+            );
         }
 
         Debug.Log("Game Loaded!");
@@ -547,6 +661,25 @@ public class GameManager : MonoBehaviour
         return _Upgradescosts[type];
     }
 
+    public long GetUpgradeCostForAmount(UpgradeType type, int amount)
+    {
+        long totalCost = 0;
+
+        int currentLevel = _UpgradeLevels[type];
+
+        for (int i = 0; i < amount; i++)
+        {
+            long cost = EconomyBalance.UpgradeCost(type, currentLevel + i);
+
+            if (totalCost > long.MaxValue - cost)
+                return long.MaxValue;
+
+            totalCost += cost;
+        }
+
+        return totalCost;
+    }
+
     private void CalculateOfflineIncome()
     {
         if (!PlayerPrefs.HasKey(LastSaveTimeKey))
@@ -598,11 +731,8 @@ public class GameManager : MonoBehaviour
             _totalClicks++;
 
         PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
+        AchievementManager.Instance?.CheckAchievements(_totalClicks);
         PlayerPrefs.Save();
-
-        Debug.Log("Total Clicks: " + _totalClicks);
-
-        AchievementManager.Instance.CheckAchievements(_totalClicks);
     }
 
     public void RequestUpgrade(UpgradeType type)
@@ -637,14 +767,20 @@ public class GameManager : MonoBehaviour
 
     public void RequestUpgradeAmount(UpgradeType type, int amount)
     {
+        long totalCost = GetUpgradeCostForAmount(type, amount);
+
+        if (_mainCurrency < totalCost)
+        {
+            MessageUI.Instance.ShownotEnoughMoney();
+            return;
+        }
+
         for (int i = 0; i < amount; i++)
         {
-            if (!CanBuyUpgrade(type))
-                break;
-
             RequestUpgrade(type);
         }
     }
+
 
     public void SetBuyModeX1()
     {

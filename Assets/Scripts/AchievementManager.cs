@@ -1,262 +1,152 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
-using System.Collections;
 
 public class AchievementManager : MonoBehaviour
 {
     public static AchievementManager Instance { get; private set; }
 
     [SerializeField] private TMP_Text _achievementText;
-
     [SerializeField] private Slider _achievementProgressBar;
-
     [SerializeField] private TMP_Text _nextAchievementText;
-
     [SerializeField] private TMP_Text _achievementProgressText;
 
-    private bool _firstStepsUnlocked = false;
+    internal readonly struct Achievement
+    {
+        public readonly string Name;
+        public readonly int Target;
 
-    private bool _clickMasterUnlocked = false;
+        public Achievement(string name, int target)
+        {
+            Name = name;
+            Target = target;
+        }
+    }
 
-    private bool _clickGodUnlocked = false;
+    internal static IReadOnlyList<Achievement> Milestones { get; } = Array.AsReadOnly(new[]
+    {
+        new Achievement("First Steps", 10),
+        new Achievement("Click Master", 50),
+        new Achievement("Click God", 250),
+        new Achievement("Click Legend", 500),
+        new Achievement("Click Leader", 1000),
+        new Achievement("Click Champion", 1250),
+        new Achievement("Click Hero", 1750),
+        new Achievement("Click Hacker", 2500),
+        new Achievement("Click Dominator", 5000),
+        new Achievement("Click Overlord", 10000),
+        new Achievement("Click Titan", 25000),
+        new Achievement("Click Emperor", 50000),
+        new Achievement("Click Immortal", 100000),
+        new Achievement("Click Machine", 250000),
+        new Achievement("Clicker Legend", 500000),
+    });
 
-    private bool _clickLegendUnlocked = false;
+    private readonly Queue<string> _notifications = new Queue<string>();
+    private Coroutine _notificationRoutine;
 
-    private bool _clickLeaderUnlocked = false;
+    public int TotalClicks { get; private set; }
+    public event Action ProgressChanged;
 
-    private bool _clickChampionUnlocked = false;
-
-    private bool _clickHeroUnlocked = false;
-
-    private bool _clickHackerUnlocked = false;
-
-    private bool _clickDominatorUnlocked = false;
-
-    private bool _clickOverlordUnlocked = false;
-
-    private const string FirstStepsKey = "first_steps_unlocked";
-
-    private const string ClickMasterKey = "click_master_unlocked";
-
-    private const string ClickGodKey = "click_god_unlocked";
-
-    private const string ClickLegendKey = "click_legend_unlocked";
-
-    private const string ClickLeaderKey = "click_leader_unlocked";
-
-    private const string ClickChampionKey = "click_champion_unlocked";
-
-    private const string ClickHeroKey = "click_hero_unlocked";
-
-    private const string ClickHackerKey = "click_hacker_unlocked";
-
-    private const string ClickDominatorKey = "click_dominator_unlocked";
-
-    private const string ClickOverlordKey = "click_overlord_unlocked";
+    internal bool IsUnlocked(Achievement achievement) => TotalClicks >= achievement.Target;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(this);
+            return;
+        }
+
         Instance = this;
+        if (_achievementText != null)
+        {
+            _achievementText.text = string.Empty;
+            _achievementText.raycastTarget = false;
+        }
+    }
 
-        _firstStepsUnlocked = PlayerPrefs.GetInt(FirstStepsKey, 0) == 1;
-
-        _clickMasterUnlocked = PlayerPrefs.GetInt(ClickMasterKey, 0) == 1;
-
-        _clickGodUnlocked = PlayerPrefs.GetInt(ClickGodKey, 0) == 1;
-
-        _clickLegendUnlocked = PlayerPrefs.GetInt(ClickLegendKey, 0) == 1;
-
-        _clickLeaderUnlocked = PlayerPrefs.GetInt(ClickLeaderKey, 0) == 1;
-
-        _clickChampionUnlocked = PlayerPrefs.GetInt(ClickChampionKey, 0) == 1;
-
-        _clickHeroUnlocked = PlayerPrefs.GetInt(ClickHeroKey, 0) == 1;
-
-        _clickHackerUnlocked = PlayerPrefs.GetInt(ClickHackerKey, 0) == 1;
-
-        _clickDominatorUnlocked = PlayerPrefs.GetInt(ClickDominatorKey, 0) == 1;
-
-        _clickOverlordUnlocked = PlayerPrefs.GetInt(ClickOverlordKey, 0) == 1;
-
-
-
-        _achievementText.text = "";
-        UpdateAchievementProgress(PlayerPrefs.GetInt("total_clicks", 0));
+    internal void LoadProgress(int totalClicks)
+    {
+        UpdateProgress(totalClicks, showNotifications: false);
     }
 
     public void CheckAchievements(int totalClicks)
     {
-        Debug.Log("Checking achievement. Clicks: " + totalClicks);
-        UpdateAchievementProgress(totalClicks);
-
-        if (totalClicks >= 10 && !_firstStepsUnlocked)
-        {
-            _firstStepsUnlocked = true;
-
-            PlayerPrefs.SetInt(FirstStepsKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 50 && !_clickMasterUnlocked)
-        {
-            _clickMasterUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickMasterKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 250 && !_clickGodUnlocked)
-        {
-            _clickGodUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickGodKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 500 && !_clickLegendUnlocked)
-        {
-            _clickLegendUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickLegendKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 1000 && !_clickLeaderUnlocked)
-        {
-            _clickLeaderUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickLeaderKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 1250 && !_clickChampionUnlocked)
-        {
-            _clickChampionUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickChampionKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 1750 && !_clickHeroUnlocked)
-        {
-            _clickHeroUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickHeroKey, 1);
-            PlayerPrefs.Save();
-           
-        }
-        if (totalClicks >= 2500 && !_clickHackerUnlocked)
-        {
-            _clickHackerUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickHackerKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-        if (totalClicks >= 5000 && !_clickDominatorUnlocked)
-        {
-            _clickDominatorUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickDominatorKey, 1);
-            PlayerPrefs.Save();
-           
-        }
-        if (totalClicks >= 10000 && !_clickOverlordUnlocked)
-        {
-            _clickOverlordUnlocked = true;
-
-            PlayerPrefs.SetInt(ClickOverlordKey, 1);
-            PlayerPrefs.Save();
-            
-        }
-
+        UpdateProgress(totalClicks, showNotifications: true);
     }
-    private IEnumerator ShowAchievement(string achievementName)
+
+    private void UpdateProgress(int totalClicks, bool showNotifications)
     {
-        _achievementText.text = "ACHIEVEMENT UNLOCKED!\n" + achievementName;
+        int previousClicks = TotalClicks;
+        TotalClicks = Mathf.Max(0, totalClicks);
+        bool canNotify = showNotifications && isActiveAndEnabled && _achievementText != null;
 
-        yield return new WaitForSeconds(2f);
+        int next = 0;
+        while (next < Milestones.Count && IsUnlocked(Milestones[next]))
+        {
+            Achievement achievement = Milestones[next];
+            if (canNotify && previousClicks < achievement.Target)
+                _notifications.Enqueue(achievement.Name);
 
-        _achievementText.text = "";
+            next++;
+        }
+
+        UpdateProgressBar(next);
+        ProgressChanged?.Invoke();
+
+        if (_notificationRoutine == null && _notifications.Count > 0)
+            _notificationRoutine = StartCoroutine(ShowNotifications());
     }
 
-    private void UpdateAchievementProgress(int totalClicks)
+    private void UpdateProgressBar(int next)
     {
-        if (_achievementProgressBar == null || _nextAchievementText == null || _achievementProgressText == null)
-        {
-            return;
-        }
+        bool completed = next == Milestones.Count;
+        Achievement achievement = Milestones[completed ? Milestones.Count - 1 : next];
+        int progress = completed ? achievement.Target : TotalClicks;
 
-        totalClicks = Mathf.Max(0, totalClicks);
-        int target;
-        string achievementName;
+        if (_achievementProgressBar != null)
+            _achievementProgressBar.SetValueWithoutNotify((float)progress / achievement.Target);
 
-        if (totalClicks < 10)
-        {
-            target = 10;
-            achievementName = "First Steps";
-        }
-        else if (totalClicks < 50)
-        {
-            target = 50;
-            achievementName = "Click Master";
-        }
-        else if (totalClicks < 250)
-        {
-            target = 250;
-            achievementName = "Click God";
-        }
-        else if (totalClicks < 500)
-        {
-            target = 500;
-            achievementName = "Click Legend";
-        }
-        else if (totalClicks < 1000)
-        {
-            target = 1000;
-            achievementName = "Click Leader";
-        }
-        else if (totalClicks < 1250)
-        {
-            target = 1250;
-            achievementName = "Click Champion";
-        }
-        else if (totalClicks < 1750)
-        {
-            target = 1750;
-            achievementName = "Click Hero";
-        }
-        else if (totalClicks < 2500)
-        {
-            target = 2500;
-            achievementName = "Click Hacker";
-        }
-        else if (totalClicks < 5000)
-        {
-            target = 5000;
-            achievementName = "Click Dominator";
-        }
-        else if (totalClicks < 10000)
-        {
-            target = 10000;
-            achievementName = "Click Overlord";
-        }
-        else
-        {
-            _achievementProgressBar.SetValueWithoutNotify(1f);
-            _nextAchievementText.text = "All Achievements Completed!";
-            _achievementProgressText.text = "10000 / 10000 (100%)";
-            return;
-        }
+        if (_nextAchievementText != null)
+            _nextAchievementText.text = completed ? "All Achievements Completed!" : "Next: " + achievement.Name;
 
-        float progress = (float)totalClicks / target;
-        _achievementProgressBar.SetValueWithoutNotify(progress);
-        _nextAchievementText.text = "Next: " + achievementName;
-        _achievementProgressText.text = $"{totalClicks} / {target} ({totalClicks * 100 / target}%)";
+        if (_achievementProgressText != null)
+            _achievementProgressText.text = $"{progress} / {achievement.Target} ({progress * 100 / achievement.Target}%)";
     }
 
+    private IEnumerator ShowNotifications()
+    {
+        _achievementText.transform.SetAsLastSibling();
+        while (_notifications.Count > 0 && _achievementText != null)
+        {
+            _achievementText.text = "ACHIEVEMENT UNLOCKED!\n" + _notifications.Dequeue();
+            yield return new WaitForSecondsRealtime(2f);
+        }
+
+        _notifications.Clear();
+        if (_achievementText != null)
+            _achievementText.text = string.Empty;
+        _notificationRoutine = null;
+    }
+
+    private void OnDisable()
+    {
+        if (_notificationRoutine != null)
+            StopCoroutine(_notificationRoutine);
+        _notificationRoutine = null;
+        _notifications.Clear();
+
+        if (Instance == this && _achievementText != null)
+            _achievementText.text = string.Empty;
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
+    }
 }
-
-
-

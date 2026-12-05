@@ -10,12 +10,42 @@ public static class EconomyBalance
 
     public static long UpgradeCost(UpgradeType type, int level)
     {
-        return Scale(100L, UpgradeCostGrowth, level);
+        long baseCost = type switch
+        {
+            UpgradeType.Pickaxe => 100L,
+            UpgradeType.Glowe => 2_500L,
+            UpgradeType.Cube => 75_000L,
+            UpgradeType.Factory => 2_500_000L,
+            UpgradeType.Laboratory => 100_000_000L,
+            UpgradeType.Robot => 5_000_000_000L,
+            UpgradeType.SpaceStation => 250_000_000_000L,
+            UpgradeType.QuantumCore => 15_000_000_000_000L,
+            UpgradeType.GalaxyGenerator => 1_000_000_000_000_000L,
+            UpgradeType.BlackHole => 100_000_000_000_000_000L,
+            _ => 100L
+        };
+
+        return Scale(baseCost, UpgradeCostGrowth, level);
     }
 
     public static long UpgradeGain(UpgradeType type, int level)
     {
-        return Scale(100L, UpgradeIncomeGrowth, level);
+        long baseGain = type switch
+        {
+            UpgradeType.Pickaxe => 100L,
+            UpgradeType.Glowe => 500L,
+            UpgradeType.Cube => 2_500L,
+            UpgradeType.Factory => 10_000L,
+            UpgradeType.Laboratory => 50_000L,
+            UpgradeType.Robot => 500_000L,
+            UpgradeType.SpaceStation => 7_500_000L,
+            UpgradeType.QuantumCore => 150_000_000L,
+            UpgradeType.GalaxyGenerator => 4_000_000_000L,
+            UpgradeType.BlackHole => 150_000_000_000L,
+            _ => 100L
+        };
+
+        return Scale(baseGain, UpgradeIncomeGrowth, level);
     }
 
     public static long ClickPowerCost(int level)
@@ -23,20 +53,62 @@ public static class EconomyBalance
         return Scale(100L, UpgradeCostGrowth, level);
     }
 
-    public static int IncomeForLevels(int pickaxe, int glove, int cube)
+    public static long IncomeForLevels(
+        int pickaxe,
+        int glove,
+        int cube,
+        int factory,
+        int laboratory,
+        int robot,
+        int spaceStation,
+        int quantumCore,
+        int galaxyGenerator,
+        int blackHole)
     {
         long income = 1;
-        int[] levels = { pickaxe, glove, cube };
-        UpgradeType[] types = { UpgradeType.Pickaxe, UpgradeType.Glowe, UpgradeType.Cube };
+
+        int[] levels =
+        {
+        pickaxe,
+        glove,
+        cube,
+        factory,
+        laboratory,
+        robot,
+        spaceStation,
+        quantumCore,
+        galaxyGenerator,
+        blackHole
+    };
+
+        UpgradeType[] types =
+        {
+        UpgradeType.Pickaxe,
+        UpgradeType.Glowe,
+        UpgradeType.Cube,
+        UpgradeType.Factory,
+        UpgradeType.Laboratory,
+        UpgradeType.Robot,
+        UpgradeType.SpaceStation,
+        UpgradeType.QuantumCore,
+        UpgradeType.GalaxyGenerator,
+        UpgradeType.BlackHole
+    };
+
         for (int type = 0; type < types.Length; type++)
         {
             for (int level = 1; level < levels[type]; level++)
             {
-                income += UpgradeGain(types[type], level);
-                if (income >= int.MaxValue) return int.MaxValue;
+                long gain = UpgradeGain(types[type], level);
+
+                if (income > long.MaxValue - gain)
+                    return long.MaxValue;
+
+                income += gain;
             }
         }
-        return (int)income;
+
+        return income;
     }
 
     public static long DailyReward(long day, long baseIncome)
