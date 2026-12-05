@@ -15,8 +15,13 @@ public class GameManager : MonoBehaviour
         Max
     }
 
+
     public BuyMode CurrentBuyMode = BuyMode.X1;
 
+    public void SetBuyMode(BuyMode mode)
+    {
+        CurrentBuyMode = mode;
+    }
     public static GameManager Instance { get; private set; }
 
     //private int GetUpgradeLevel = 1;
@@ -630,6 +635,78 @@ public class GameManager : MonoBehaviour
         SaveData();
     }
 
+    public void RequestUpgradeAmount(UpgradeType type, int amount)
+    {
+        for (int i = 0; i < amount; i++)
+        {
+            if (!CanBuyUpgrade(type))
+                break;
+
+            RequestUpgrade(type);
+        }
+    }
+
+    public void SetBuyModeX1()
+    {
+        CurrentBuyMode = BuyMode.X1;
+    }
+
+    public void SetBuyModeX10()
+    {
+        CurrentBuyMode = BuyMode.X10;
+    }
+
+    public void SetBuyModeMax()
+    {
+        CurrentBuyMode = BuyMode.Max;
+    }
+
+    public void BuyPickaxeX1()
+    {
+        RequestUpgradeAmount(UpgradeType.Pickaxe, 1);
+    }
+
+    public void BuyPickaxeX10()
+    {
+        RequestUpgradeAmount(UpgradeType.Pickaxe, 10);
+    }
+
+    public void BuyGloweX1()
+    {
+        RequestUpgradeAmount(UpgradeType.Glowe, 1);
+    }
+
+    public void BuyGloweX10()
+    {
+        RequestUpgradeAmount(UpgradeType.Glowe, 10);
+    }
+
+    public void BuyCubeX1()
+    {
+        RequestUpgradeAmount(UpgradeType.Cube, 1);
+    }
+
+    public void BuyCubeX10()
+    {
+        RequestUpgradeAmount(UpgradeType.Cube, 10);
+    }
+
+    public void BuyClickPowerX1()
+    {
+        UpgradeClickPower();
+    }
+
+    public void BuyClickPowerX10()
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            if (IsClickPowerMaxed || _mainCurrency < _clickPowerCost)
+                break;
+
+            UpgradeClickPower();
+        }
+    }
+
     public void RequestMultipleUpgrades(UpgradeType type)
     {
         int count = CurrentBuyMode == BuyMode.X1 ? 1 :
@@ -642,5 +719,28 @@ public class GameManager : MonoBehaviour
 
             RequestUpgrade(type);
         }
+    }
+
+    public void RequestUpgradeMax(UpgradeType type)
+    {
+        while (CanBuyUpgrade(type))
+        {
+            RequestUpgrade(type);
+        }
+    }
+
+    public void BuyPickaxeMax()
+    {
+        RequestUpgradeMax(UpgradeType.Pickaxe);
+    }
+
+    public void BuyGloweMax()
+    {
+        RequestUpgradeMax(UpgradeType.Glowe);
+    }
+
+    public void BuyCubeMax()
+    {
+        RequestUpgradeMax(UpgradeType.Cube);
     }
 }

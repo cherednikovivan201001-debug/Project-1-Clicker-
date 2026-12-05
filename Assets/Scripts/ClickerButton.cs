@@ -9,6 +9,8 @@ public class ClickerButton : MonoBehaviour
 
     [SerializeField] private GameObject _criticalEffect;
 
+    [SerializeField] private GameObject _luckyEffect;
+
     private void Awake()
     {
         _originalScale = transform.localScale;
@@ -31,6 +33,8 @@ public class ClickerButton : MonoBehaviour
         {
             Debug.Log("Lucky x" + result.Multiplier + ": " + result.Amount);
             AudioManager.Instance.PlayLucky();
+
+            StartCoroutine(ShowLuckyEffect());
         }
         else
         {
@@ -74,6 +78,30 @@ public class ClickerButton : MonoBehaviour
         }
 
         _criticalEffect.SetActive(false);
+    }
+
+    private IEnumerator ShowLuckyEffect()
+    {
+        _luckyEffect.SetActive(true);
+
+        _luckyEffect.transform.localScale = Vector3.one * 0.4f;
+
+        float time = 0f;
+        float duration = 0.5f;
+
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+
+            float progress = time / duration;
+
+            _luckyEffect.transform.localScale =
+                Vector3.Lerp(Vector3.one * 0.4f, Vector3.one * 1.5f, progress);
+
+            yield return null;
+        }
+
+        _luckyEffect.SetActive(false);
     }
 }
 
