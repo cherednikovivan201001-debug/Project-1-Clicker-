@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public enum UITheme
 {
@@ -14,18 +13,27 @@ public class ThemeManager : MonoBehaviour
 {
     public static ThemeManager Instance { get; private set; }
 
-    public UITheme CurrentTheme { get; private set; } = UITheme.Green;
+    private const string ThemeKey = "UITheme";
 
-    [SerializeField] private Image[] _themeImages;
+    public UITheme CurrentTheme { get; private set; } = UITheme.Green;
 
     private void Awake()
     {
         Instance = this;
+
+        int savedTheme = PlayerPrefs.GetInt(ThemeKey, 0);
+        CurrentTheme = (UITheme)savedTheme;
+    }
+
+    private void Start()
+    {
+        ApplyTheme();
     }
 
     public void SetTheme(UITheme theme)
     {
         CurrentTheme = theme;
+        PlayerPrefs.SetInt(ThemeKey, (int)theme);
         ApplyTheme();
     }
 
@@ -71,9 +79,14 @@ public class ThemeManager : MonoBehaviour
     {
         Color themeColor = GetThemeColor();
 
-        foreach (Image image in _themeImages)
+        ThemeElement[] elements = FindObjectsByType<ThemeElement>(
+    FindObjectsInactive.Include,
+    FindObjectsSortMode.None
+);
+
+        foreach (ThemeElement element in elements)
         {
-            image.color = themeColor;
+            element.ApplyTheme(themeColor);
         }
     }
 }

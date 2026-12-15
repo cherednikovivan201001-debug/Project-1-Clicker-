@@ -132,6 +132,7 @@ GameObject:
   - component: {fileID: 14274854}
   - component: {fileID: 2100100023}
   - component: {fileID: 2100100024}
+  - component: {fileID: 485555339}
   m_Layer: 5
   m_Name: StatsButton
   m_TagString: Untagged
@@ -1346,6 +1347,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SettingsManager
   _sfxSlider: {fileID: 1740867105}
   _musicSlider: {fileID: 1091955615}
+--- !u!114 &485555339
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 14274850}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e22acc259d733074dab1fcf05885e327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeElement
 --- !u!114 &528555837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1451,6 +1464,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 552014994}
   m_CullTransparentMesh: 1
+--- !u!114 &555346688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1690566234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e22acc259d733074dab1fcf05885e327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeElement
 --- !u!1 &569369158
 GameObject:
   m_ObjectHideFlags: 0
@@ -1542,8 +1567,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e9049d29fbcd64b83696455715e970, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThemeManager
-  _themeImages:
-  - {fileID: 528555837}
 --- !u!1 &600840322
 GameObject:
   m_ObjectHideFlags: 0
@@ -3056,6 +3079,7 @@ GameObject:
   - component: {fileID: 1357704545}
   - component: {fileID: 2100100017}
   - component: {fileID: 2100100021}
+  - component: {fileID: 1850550752}
   m_Layer: 5
   m_Name: SettingsButton
   m_TagString: Untagged
@@ -3562,6 +3586,7 @@ GameObject:
   - component: {fileID: 1592097777}
   - component: {fileID: 2100100018}
   - component: {fileID: 2100100020}
+  - component: {fileID: 1764893077}
   m_Layer: 5
   m_Name: ExitButton
   m_TagString: Untagged
@@ -3794,6 +3819,7 @@ GameObject:
   - component: {fileID: 1690566238}
   - component: {fileID: 2100100016}
   - component: {fileID: 528555837}
+  - component: {fileID: 555346688}
   m_Layer: 5
   m_Name: PlayButton
   m_TagString: Untagged
@@ -4217,6 +4243,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1764893077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1592097773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e22acc259d733074dab1fcf05885e327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeElement
 --- !u!1 &1771437971
 GameObject:
   m_ObjectHideFlags: 0
@@ -4806,6 +4844,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1850550752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1357704541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e22acc259d733074dab1fcf05885e327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeElement
 --- !u!1 &1854624264
 GameObject:
   m_ObjectHideFlags: 0
