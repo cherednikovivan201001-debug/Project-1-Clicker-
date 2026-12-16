@@ -27,11 +27,11 @@ public class ThemeManager : MonoBehaviour
         CurrentTheme = (UITheme)savedTheme;
     }
 
-    private ThemePicker picker;
+    private SettingsPicker picker;
 
     private void Start()
     {
-        picker = ThemePicker.Create(this);
+        picker = SettingsPicker.Create(this);
         ApplyTheme();
     }
 
@@ -87,7 +87,7 @@ public class ThemeManager : MonoBehaviour
 
     private void ApplyTheme()
     {
-        picker?.Select(CurrentTheme);
+        picker?.Select((int)CurrentTheme);
         Color themeColor = GetThemeColor();
 
         ThemeElement[] elements = FindObjectsByType<ThemeElement>(
@@ -107,14 +107,14 @@ public class ThemeManager : MonoBehaviour
     }
 }
 
-internal sealed class ThemePicker
+internal sealed class SettingsPicker
 {
     private readonly Image[] frames = new Image[5];
     private readonly GameObject[] checks = new GameObject[5];
     private readonly Texture2D texture;
     private readonly Sprite rounded;
 
-    public static ThemePicker Create(ThemeManager manager)
+    public static SettingsPicker Create(ThemeManager manager)
     {
         foreach (var button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -122,12 +122,12 @@ internal sealed class ThemePicker
             if (parent == null || parent.name != "ThemeText" || button.gameObject.scene != manager.gameObject.scene)
                 continue;
 
-            return new ThemePicker(parent);
+            return new SettingsPicker(parent);
         }
         return null;
     }
 
-    private ThemePicker(Transform header)
+    public SettingsPicker(Transform header, Sprite[] coins = null, CursorManager cursors = null)
     {
         // One sliced sprite keeps the corners smooth at different card sizes.
         texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
@@ -145,6 +145,15 @@ internal sealed class ThemePicker
             100, 0, SpriteMeshType.FullRect, Vector4.one * 13);
 
         var title = header.GetComponent<TextMeshProUGUI>();
+        if (coins != null)
+        {
+            title = header.gameObject.AddComponent<TextMeshProUGUI>();
+            title.font = header.GetComponentInChildren<Button>(true).GetComponent<TextMeshProUGUI>().font;
+            title.text = "COIN";
+        }
+        title.alignment = TextAlignmentOptions.Center;
+        title.color = Color.white;
+        title.rectTransform.sizeDelta = new Vector2(160, 42);
         title.fontSize = 25;
         title.fontStyle = FontStyles.Bold;
         title.characterSpacing = 5;
@@ -156,15 +165,24 @@ internal sealed class ThemePicker
         foreach (var button in header.GetComponentsInChildren<Button>(true))
         {
             var label = button.GetComponent<TextMeshProUGUI>();
-            if (label == null || !System.Enum.TryParse(label.text.Trim(), true, out UITheme theme))
-                continue;
-
-            int i = (int)theme;
+            if (!label) continue;
+            string name = button.name;
+            int i;
+            if (coins != null && System.Enum.TryParse(name.Replace("Coin", ""), out CoinSkinType coin))
+            {
+                i = (int)coin;
+                label.text = coin.ToString().ToUpperInvariant();
+            }
+            else if (cursors && System.Enum.TryParse(name.Replace("Cursor", ""), out CursorType cursor))
+                i = (int)cursor;
+            else if (System.Enum.TryParse(label.text.Trim(), true, out UITheme theme))
+                i = (int)theme;
+            else continue;
             var root = label.rectTransform;
             root.anchoredPosition = new Vector2((i - 2) * 132, -74);
             root.sizeDelta = new Vector2(120, 88);
             label.enabled = false;
-            var accent = ThemeManager.ColorFor(theme);
+            
             frames[i] = Box(root, "Selection", 0, 0, 120, 88, Color.white);
             frames[i].raycastTarget = true;
             var face = Box(root, "Card", 0, 0, 114, 82, new Color32(24, 30, 45, 255));
@@ -175,9 +193,33 @@ internal sealed class ThemePicker
             colors.pressedColor = Color.white * .7f;
             button.colors = colors;
 
-            var sample = Box(root, "Preview", 0, 13, 102, 44, accent);
-            var mark = Box(sample.transform, "Selected", 0, 0, 28, 28, new Color(0, 0, 0, .42f));
+            bool skin = coins != null || cursors != null;
+            if (coins != null)
+            {
+                var icon = Box(root, "Coin", 0, 12, 53, 53, Color.white);
+                icon.type = Image.Type.Simple;
+                icon.sprite = coins[i];
+                icon.preserveAspect = true;
+            }
+            else if (cursors)
+            {
+                var icon = new GameObject("Pointer", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                icon.gameObject.layer = root.gameObject.layer;
+                icon.rectTransform.SetParent(root, false);
+                icon.rectTransform.sizeDelta = new Vector2(54, 54);
+                icon.rectTransform.anchoredPosition = new Vector2(0, 12);
+                icon.texture = cursors.Preview((CursorType)i);
+                icon.uvRect = new Rect(.12f, .12f, .76f, .76f);
+                icon.raycastTarget = false;
+            }
+            else
+                Box(root, "Preview", 0, 13, 102, 44, ThemeManager.ColorFor((UITheme)i));
+
+            var mark = skin
+                ? Box(root, "Selected", 41, 25, 26, 26, new Color32(16, 152, 115, 255))
+                : Box(root, "Selected", 0, 13, 28, 28, new Color(0, 0, 0, .42f));
             checks[i] = mark.gameObject;
+            if (skin) button.onClick.AddListener(() => Select(i));
             Box(mark.transform, "Tick", -4, -1, 9, 3, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, -45);
             Box(mark.transform, "Tick", 3, 1, 15, 3, Color.white).rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
@@ -188,6 +230,9 @@ internal sealed class ThemePicker
             caption.rectTransform.anchoredPosition = new Vector2(0, -24);
             caption.font = label.font;
             caption.fontSize = 17;
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 11;
+            caption.fontSizeMax = 17;
             caption.fontStyle = FontStyles.Bold;
             caption.alignment = TextAlignmentOptions.Center;
             caption.text = label.text;
@@ -212,7 +257,7 @@ internal sealed class ThemePicker
         return image;
     }
 
-    public void Select(UITheme theme)
+    public void Select(int theme)
     {
         for (int i = 0; i < frames.Length; i++)
         {
