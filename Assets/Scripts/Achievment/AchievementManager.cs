@@ -49,6 +49,9 @@ public class AchievementManager : MonoBehaviour
     private Coroutine _notificationRoutine;
 
     public int TotalClicks { get; private set; }
+
+    public bool SecretStreakUnlocked { get; private set; }
+
     public event Action ProgressChanged;
 
     internal bool IsUnlocked(Achievement achievement) => TotalClicks >= achievement.Target;
@@ -62,6 +65,9 @@ public class AchievementManager : MonoBehaviour
         }
 
         Instance = this;
+
+        SecretStreakUnlocked = PlayerPrefs.GetInt("SecretStreakUnlocked", 0) == 1;
+
         if (_achievementText != null)
         {
             _achievementText.text = string.Empty;
@@ -116,6 +122,21 @@ public class AchievementManager : MonoBehaviour
 
         if (_achievementProgressText != null)
             _achievementProgressText.text = $"{progress} / {achievement.Target} ({progress * 100 / achievement.Target}%)";
+    }
+
+    public void CheckSecretStreak(int streak)
+    {
+        if (SecretStreakUnlocked || streak < 100)
+            return;
+
+        SecretStreakUnlocked = true;
+        PlayerPrefs.SetInt("SecretStreakUnlocked", 1);
+        PlayerPrefs.Save();
+
+        _notifications.Enqueue("Combo Master");
+
+        if (_notificationRoutine == null)
+            _notificationRoutine = StartCoroutine(ShowNotifications());
     }
 
     private IEnumerator ShowNotifications()

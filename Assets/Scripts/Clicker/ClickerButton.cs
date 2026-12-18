@@ -20,6 +20,8 @@ public class ClickerButton : MonoBehaviour
     {
         Debug.Log("COIN CLICK WORKS");
 
+        ClickStreakManager.Instance?.RegisterClick();
+
         ClickResult result = GameManager.Instance.PerformClick(Random.value);
 
         if (result.Kind == ClickKind.Critical)

@@ -108,6 +108,11 @@ public class GameManager : MonoBehaviour
 
         long finalAmount = (long)(result.Amount * locationMultiplier);
 
+        if (ClickStreakManager.Instance != null)
+        {
+            finalAmount = (long)(finalAmount * ClickStreakManager.Instance.GetStreakMultiplier());
+        }
+
         CreditCurrency(finalAmount);
 
         RegisterClick();
