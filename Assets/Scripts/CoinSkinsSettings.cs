@@ -1,9 +1,30 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class CoinSkinsSettings : MonoBehaviour
 {
     private const string CoinSkinKey = "SelectedCoinSkin";
+
+    [SerializeField] private Button _goldButton;
+    [SerializeField] private Button _diamondButton;
+    [SerializeField] private Button _fireButton;
+    [SerializeField] private Button _galaxyButton;
+
+    private bool IsSkinUnlocked(CoinSkinType skinType)
+    {
+        int totalClicks = PlayerPrefs.GetInt("total_clicks", 0);
+
+        return skinType switch
+        {
+            CoinSkinType.Default => true,
+            CoinSkinType.Gold => totalClicks >= 1000,
+            CoinSkinType.Diamond => totalClicks >= 10000,
+            CoinSkinType.Fire => totalClicks >= 100000,
+            CoinSkinType.Galaxy => totalClicks >= 500000,
+            _ => false
+        };
+    }
 
     [SerializeField] private Sprite[] coins;
     [SerializeField] private RectTransform panel;
@@ -13,6 +34,7 @@ public class CoinSkinsSettings : MonoBehaviour
 
     private void Start()
     {
+
         canvas = (RectTransform)panel.parent;
         panel.anchoredPosition = Vector2.zero;
         Place("ThemeText", 0, 166);
@@ -23,8 +45,13 @@ public class CoinSkinsSettings : MonoBehaviour
         Volume("SFXSlider", 166);
         coinRow = new SettingsPicker(coinHeader, coins);
         cursorRow = new SettingsPicker(cursorHeader, cursors: cursors);
-        coinRow.Select(Mathf.Clamp(PlayerPrefs.GetInt(CoinSkinKey), 0, 4));
         cursorRow.Select(Mathf.Clamp(PlayerPrefs.GetInt("SelectedCursor"), 0, 4));
+
+        _goldButton.interactable = IsSkinUnlocked(CoinSkinType.Gold);
+        _diamondButton.interactable = IsSkinUnlocked(CoinSkinType.Diamond);
+        _fireButton.interactable = IsSkinUnlocked(CoinSkinType.Fire);
+        _galaxyButton.interactable = IsSkinUnlocked(CoinSkinType.Galaxy);
+        coinRow.Select(Mathf.Clamp(PlayerPrefs.GetInt(CoinSkinKey), 0, 4));
     }
 
     private RectTransform Place(string child, float x, float y)
@@ -85,6 +112,12 @@ public class CoinSkinsSettings : MonoBehaviour
 
     private void SaveSkin(CoinSkinType skinType)
     {
+        if (!IsSkinUnlocked(skinType))
+        {
+            Debug.Log("Skin is locked: " + skinType);
+            return;
+        }
+
         PlayerPrefs.SetInt(CoinSkinKey, (int)skinType);
         PlayerPrefs.Save();
     }

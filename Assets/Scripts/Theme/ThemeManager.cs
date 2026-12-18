@@ -262,7 +262,22 @@ internal sealed class SettingsPicker
         for (int i = 0; i < frames.Length; i++)
         {
             if (frames[i] == null) continue;
-            bool selected = i == (int)theme;
+            var root = frames[i].transform.parent;
+            bool locked = !root.GetComponent<Button>().interactable;
+            var badge = root.Find("Lock");
+            if (locked && !badge)
+            {
+                var dark = new Color32(14, 19, 32, 255);
+                var gold = new Color32(255, 204, 82, 255);
+                badge = Box(root, "Lock", 41, 25, 26, 26, dark).transform;
+                var arch = Box(badge, "Shackle", 0, 3, 12, 12, gold);
+                arch.sprite = rounded;
+                Box(badge, "Opening", 0, 2, 8, 10, dark).sprite = rounded;
+                Box(badge, "Body", 0, -3, 14, 10, gold);
+                Box(badge, "Keyhole", 0, -3, 2, 4, dark);
+            }
+            if (badge) badge.gameObject.SetActive(locked);
+            bool selected = !locked && i == (int)theme;
             frames[i].color = selected ? Color.white : new Color32(59, 68, 87, 255);
             checks[i].SetActive(selected);
         }

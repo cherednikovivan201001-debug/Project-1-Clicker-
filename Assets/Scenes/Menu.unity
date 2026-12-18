@@ -8173,14 +8173,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de56c1f88d0544e4684530965319c99a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinSkinsSettings
-  panel: {fileID: 832531958}
-  cursors: {fileID: 114664184}
+  _goldButton: {fileID: 1980773742}
+  _diamondButton: {fileID: 1338926011}
+  _fireButton: {fileID: 142884509}
+  _galaxyButton: {fileID: 1595669729}
   coins:
   - {fileID: 21300000, guid: 2462ca37b9db3a04aa272df09a94af01, type: 3}
   - {fileID: 21300000, guid: 5caa9cdabaee6264bbb83504833781fe, type: 3}
   - {fileID: 21300000, guid: d039ee55f2894b0429f864eb45a0b03a, type: 3}
   - {fileID: 21300000, guid: 68f76f6666945b24189f27ede54fde6e, type: 3}
   - {fileID: 21300000, guid: 510eed760932b7040b9f17f830566204, type: 3}
+  panel: {fileID: 832531958}
+  cursors: {fileID: 114664184}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
