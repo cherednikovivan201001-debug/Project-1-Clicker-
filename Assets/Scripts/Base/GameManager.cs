@@ -57,6 +57,22 @@ public class GameManager : MonoBehaviour
 
 
     private long _mainCurrency = 0;
+    private decimal _earned;
+    private const string EarnedKey = "lifetime_coins_earned";
+    private static readonly System.Globalization.CultureInfo Invariant = System.Globalization.CultureInfo.InvariantCulture;
+
+    public static long HighestBalance => System.Math.Max(StreakGoals.Read(StreakGoals.BalanceKey),
+        System.Math.Max(StreakGoals.Read(CurrencyKey), PlayerPrefs.GetInt(CurrencyKey, 0)));
+
+    public static decimal LifetimeEarned
+    {
+        get
+        {
+            decimal.TryParse(PlayerPrefs.GetString(EarnedKey, "0"), System.Globalization.NumberStyles.Integer,
+                Invariant, out decimal saved);
+            return System.Math.Max(saved, (decimal)HighestBalance);
+        }
+    }
 
     private int _clickPower = 100;
     public int ClickPower => _clickPower;
@@ -114,8 +130,23 @@ public class GameManager : MonoBehaviour
         }
 
         CreditCurrency(finalAmount);
+        StreakGoals.Track(StreakGoals.ClickKey, finalAmount);
 
         RegisterClick();
+        var streak = ClickStreakManager.Instance;
+        if (streak != null && _loaded)
+        {
+            long reward = StreakGoals.Reward(streak.BestStreak, CurrentIncome, StreakGoals.Paid, out int completed);
+            if (reward > 0 && _mainCurrency < long.MaxValue)
+            {
+                long granted = System.Math.Min(reward, long.MaxValue - _mainCurrency);
+                CreditCurrency(granted);
+                PlayerPrefs.SetInt(StreakGoals.PaidKey, completed);
+                PlayerPrefs.SetInt(StreakGoals.UpdatedKey, 1);
+                SaveData();
+                streak.ShowReward(granted);
+            }
+        }
 
         return new ClickResult
         {
@@ -127,6 +158,7 @@ public class GameManager : MonoBehaviour
 
     public long MainCurrency => _mainCurrency;
         
+    // Passive income comes from the ten production upgrades.
     private long _currentIncome = 1;
 
     private int _totalClicks = 0;
@@ -156,14 +188,14 @@ public class GameManager : MonoBehaviour
     public long BaseIncome => _currentIncome;
     public double IncomeBoostSecondsRemaining => _incomeBoost.SecondsRemaining(System.DateTime.UtcNow);
     public double IncomeBoostCooldownRemaining => _incomeBoost.CooldownRemaining(System.DateTime.UtcNow);
-    public long IncomeBoostCost => (long)_currentIncome * EconomyBalance.BoostCostPayouts;
+    public long IncomeBoostCost => BaseIncome * EconomyBalance.BoostCostPayouts;
     public int IncomeMultiplier => _incomeBoost.Multiplier(System.DateTime.UtcNow);
     public float IncomeIntervalSeconds => _timeToDo;
     public long CurrentIncome
     {
         get
         {
-            long income = _incomeBoost.Payout(_currentIncome, System.DateTime.UtcNow);
+            long income = _incomeBoost.Payout(BaseIncome, System.DateTime.UtcNow);
 
             if (LocationManager.Instance != null)
             {
@@ -267,7 +299,9 @@ public class GameManager : MonoBehaviour
         "click_legend_unlocked", "click_leader_unlocked", "click_champion_unlocked",
         "click_hero_unlocked", "click_hacker_unlocked", "click_dominator_unlocked",
         "click_overlord_unlocked", DailyStreakKey, EconomyVersionKey,
-        CriticalChanceLevelKey, CriticalMultiplierLevelKey
+        CriticalChanceLevelKey, CriticalMultiplierLevelKey,
+        FactoryLvlKey, LaboratoryLvlKey, RobotLvlKey, SpaceStationLvlKey,
+        QuantumCoreLvlKey, GalaxyGeneratorLvlKey, BlackHoleLvlKey
     };
 
     [System.Serializable]
@@ -275,6 +309,8 @@ public class GameManager : MonoBehaviour
     {
         public int version = 3;
         public string currency;
+        public string lifetimeEarned;
+        public string highestBalance;
         public string lastSaveTime;
         public string incomeBoostEndUtcTicks;
         public string dailyClaimDayUtcTicks;
@@ -326,6 +362,8 @@ public class GameManager : MonoBehaviour
 
         LoadData();
 
+        _earned = System.Math.Max(LifetimeEarned, (decimal)_mainCurrency);
+        StreakGoals.Track(StreakGoals.BalanceKey, _mainCurrency);
         CalculateOfflineIncome();
 
         _loaded = true;
@@ -352,6 +390,13 @@ public class GameManager : MonoBehaviour
     }
 
     
+    private void OnDestroy()
+    {
+        if (Instance != this || !_loaded) return;
+        SaveData();
+        Instance = null;
+    }
+
     public void OnApplicationQuit()
     {
         SaveData();
@@ -375,7 +420,9 @@ public class GameManager : MonoBehaviour
 
     public void AddCurrency()
     {
-        CreditCurrency(CurrentIncome);
+        long payout = CurrentIncome;
+        StreakGoals.Track(StreakGoals.IncomeKey, payout);
+        CreditCurrency(payout);
 
         Debug.Log(_mainCurrency);
     }
@@ -388,7 +435,11 @@ public class GameManager : MonoBehaviour
     private void CreditCurrency(long amount)
     {
         if (amount <= 0) return;
-        _mainCurrency = _mainCurrency > long.MaxValue - amount ? long.MaxValue : _mainCurrency + amount;
+        long credited = System.Math.Min(amount, long.MaxValue - System.Math.Max(0L, _mainCurrency));
+        if (credited <= 0) return;
+        _mainCurrency += credited;
+        _earned = System.Math.Min(_earned, decimal.MaxValue - credited) + credited;
+        StreakGoals.Track(StreakGoals.BalanceKey, _mainCurrency);
     }
     public void SpendCurrency(long currency)
     {
@@ -429,6 +480,7 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(DailyStreakKey, _dailyReward.Streak);
         PlayerPrefs.SetInt(EconomyVersionKey, EconomyBalance.Version);
         PlayerPrefs.SetString(CurrencyKey, _mainCurrency.ToString());
+        PlayerPrefs.SetString(EarnedKey, _earned.ToString("0", Invariant));
         PlayerPrefs.SetString(CurrentIncomeKey, _currentIncome.ToString());
         PlayerPrefs.SetInt(PickaxeLvlKey, _UpgradeLevels[UpgradeType.Pickaxe]);
         PlayerPrefs.SetInt(FactoryLvlKey, _UpgradeLevels[UpgradeType.Factory]);
@@ -516,6 +568,9 @@ public class GameManager : MonoBehaviour
     _UpgradeLevels[UpgradeType.GalaxyGenerator],
     _UpgradeLevels[UpgradeType.BlackHole]
 );
+        // Preserve earned income from saves made with earlier upgrade values.
+        if (long.TryParse(savedIncome, out long previousIncome))
+            _currentIncome = System.Math.Max(_currentIncome, previousIncome);
 
 
 
@@ -523,7 +578,10 @@ public class GameManager : MonoBehaviour
         Debug.Log("LOADED TOTAL CLICKS: " + _totalClicks);
         _totalPlayTime = PlayerPrefs.GetFloat(TotalPlayTimeKey, 0f);
 
-        _clickPowerLevel = PlayerPrefs.GetInt(ClickPowerLevelKey, _clickPower);
+        _clickPower = System.Math.Max(1, PlayerPrefs.GetInt(ClickPowerKey, _clickPower));
+        _clickPowerLevel = System.Math.Max(1, PlayerPrefs.GetInt(ClickPowerLevelKey, 1));
+        _criticalChanceLevel = Mathf.Clamp(PlayerPrefs.GetInt(CriticalChanceLevelKey, 0), 0, ClickRules.MaxChanceLevel);
+        _criticalMultiplierLevel = Mathf.Clamp(PlayerPrefs.GetInt(CriticalMultiplierLevelKey, 0), 0, ClickRules.MaxMultiplierLevel);
 
         _clickPowerCost =
             EconomyBalance.ClickPowerCost(_clickPowerLevel);
@@ -629,6 +687,8 @@ public class GameManager : MonoBehaviour
                 incomeBoostEndUtcTicks = _incomeBoost.EndUtcTicks.ToString(),
                 dailyClaimDayUtcTicks = _dailyReward.LastClaimDayUtcTicks.ToString(),
                 currency = _mainCurrency.ToString(),
+                lifetimeEarned = _earned.ToString("0", Invariant),
+                highestBalance = HighestBalance.ToString(Invariant),
                 lastSaveTime = PlayerPrefs.GetString(LastSaveTimeKey, ""),
                 values = new int[BackupIntKeys.Length]
             };
@@ -717,10 +777,9 @@ public class GameManager : MonoBehaviour
         if (_timeToDo <= 0f) return;
 
         long boostedTicks = _incomeBoost.BonusTicks(lastTime.ToUniversalTime(), System.DateTime.UtcNow, _timeToDo);
-        double earned = (System.Math.Floor(secondsAway / _timeToDo) + boostedTicks) * _currentIncome;
+        double earned = (System.Math.Floor(secondsAway / _timeToDo) + boostedTicks) * BaseIncome;
         long offlineIncome = earned >= long.MaxValue ? long.MaxValue : (long)earned;
-        _mainCurrency = _mainCurrency > long.MaxValue - offlineIncome
-            ? long.MaxValue : _mainCurrency + offlineIncome;
+        CreditCurrency(offlineIncome);
 
         Debug.Log(
             "Offline for " +
