@@ -1,6 +1,7 @@
 using JetBrains.Annotations;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.Rendering.DebugManager;
@@ -123,6 +124,11 @@ public class GameManager : MonoBehaviour
         }
 
         long finalAmount = (long)(result.Amount * locationMultiplier);
+
+        if (PrestigeManager.Instance != null)
+        {
+            finalAmount = (long)(finalAmount * PrestigeManager.Instance.IncomeMultiplier);
+        }
 
         if (ClickStreakManager.Instance != null)
         {
@@ -421,6 +427,12 @@ public class GameManager : MonoBehaviour
     public void AddCurrency()
     {
         long payout = CurrentIncome;
+
+        if (PrestigeManager.Instance != null)
+        {
+            payout = (long)(payout * PrestigeManager.Instance.IncomeMultiplier);
+        }
+
         StreakGoals.Track(StreakGoals.IncomeKey, payout);
         CreditCurrency(payout);
 
@@ -942,5 +954,19 @@ public class GameManager : MonoBehaviour
     public void BuyCubeMax()
     {
         RequestUpgradeMax(UpgradeType.Cube);
+    }
+
+    public void ResetForRebirth()
+    {
+        _mainCurrency = 0;
+        _currentIncome = 1;
+
+        foreach (UpgradeType type in _UpgradeLevels.Keys.ToList())
+        {
+            _UpgradeLevels[type] = 1;
+            _Upgradescosts[type] = EconomyBalance.UpgradeCost(type, 1);
+        }
+
+        SaveData();
     }
 }
