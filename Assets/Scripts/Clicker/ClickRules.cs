@@ -32,6 +32,6 @@ public static class ClickRules
     : kind == ClickKind.SuperCritical ? 25
     : kind == ClickKind.Critical ? CriticalMultiplier(multiplierLevel)
     : 1;
-        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = (long)Math.Max(1, power) * 1000 * multiplier };
+        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = (long)Math.Max(1, power) * 500 * multiplier };
     }
 }

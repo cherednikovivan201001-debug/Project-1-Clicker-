@@ -9,12 +9,13 @@ public class PrestigeManager : MonoBehaviour
 
     public int RebirthCount { get; private set; }
 
-    public float IncomeMultiplier { get; private set; } = 1f;
+    public float IncomeMultiplier => 1f + PrestigePoints * 0.25f;
 
     [SerializeField] private GameObject _prestigePanel;
     [SerializeField] private TMP_Text _prestigePointsText;
     [SerializeField] private TMP_Text _prestigeBonusText;
     [SerializeField] private TMP_Text _prestigeRequirementText;
+    [SerializeField] private GameObject _confirmRebirthPanel;
 
     private void Awake()
     {
@@ -23,13 +24,22 @@ public class PrestigeManager : MonoBehaviour
         PrestigePoints = PlayerPrefs.GetInt("PrestigePoints", 0);
         RebirthCount = PlayerPrefs.GetInt("RebirthCount", 0);
 
-        IncomeMultiplier = 1f + PrestigePoints * 0.25f;
+        RefreshPanel();
+    }
+
+    private void RefreshPanel()
+    {
+        if (_prestigePointsText != null)
+            _prestigePointsText.text = "Prestige Points: " + PrestigePoints;
+        if (_prestigeBonusText != null)
+            _prestigeBonusText.text = "Permanent Bonus: x" +
+                IncomeMultiplier.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     public bool CanRebirth(long currentCoins)
     {
-        return currentCoins >= 1_000_000_000_000_000;
-    }
+        return currentCoins >= 1000;
+    }   
 
     public int CalculatePrestigePoints(long currentCoins)
     {
@@ -43,6 +53,9 @@ public class PrestigeManager : MonoBehaviour
 
     public void DoRebirth(long currentCoins)
     {
+        var game = GameManager.Instance;
+        if (game == null || currentCoins != game.MainCurrency) return;
+
         int pointsToAdd = CalculatePrestigePoints(currentCoins);
 
         if (pointsToAdd <= 0)
@@ -56,25 +69,37 @@ public class PrestigeManager : MonoBehaviour
         PlayerPrefs.SetInt("PrestigePoints", PrestigePoints);
         PlayerPrefs.SetInt("RebirthCount", RebirthCount);
 
-        if (GameManager.Instance != null)
-        {
-            GameManager.Instance.ResetForRebirth();
-        }
-
-        PlayerPrefs.Save();
-    }
-
-    public void OpenPrestige()
-    {
-        _prestigePanel.SetActive(true);
-
-        _prestigePointsText.text = "Prestige Points: " + PrestigePoints;
-        _prestigeBonusText.text = "Permanent Bonus: x" + IncomeMultiplier.ToString("0.00");
-        _prestigeRequirementText.text = "Requires: 1 Qa Coins";
+        game.ResetForRebirth();
+        RefreshPanel();
     }
 
     public void ClosePrestige()
     {
         _prestigePanel.SetActive(false);
     }
-}
+
+    public void OpenConfirmRebirth()
+    {
+        _confirmRebirthPanel.SetActive(true);
+    }
+
+    public void CancelRebirth()
+    {
+        _confirmRebirthPanel.SetActive(false);
+    }
+
+    public void ConfirmRebirth()
+    {
+        _confirmRebirthPanel.SetActive(false);
+        RebirthFromButton();
+    }
+
+    public void RebirthFromButton()
+    {
+        if (GameManager.Instance == null)
+        {
+            return;
+        }
+        DoRebirth(GameManager.Instance.MainCurrency);  
+    }      
+ }

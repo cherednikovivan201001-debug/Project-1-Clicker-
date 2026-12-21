@@ -75,7 +75,8 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private int _clickPower = 100;
+    private const int InitialClickPower = 1;
+    private int _clickPower = InitialClickPower;
     public int ClickPower => _clickPower;
 
     private const string CriticalChanceLevelKey = "critical_chance_level";
@@ -208,7 +209,8 @@ public class GameManager : MonoBehaviour
                 income = (long)(income * LocationManager.Instance.GetLocationMultiplier());
             }
 
-            return income;
+            return PrestigeManager.Instance == null ? income :
+                (long)(income * PrestigeManager.Instance.IncomeMultiplier);
         }
     }
     public bool CanClaimDailyReward => _dailyReward.CanClaim(System.DateTime.UtcNow);
@@ -313,7 +315,9 @@ public class GameManager : MonoBehaviour
     [System.Serializable]
     private class SaveBackup
     {
-        public int version = 3;
+        public int version = 4;
+        public int prestigePoints;
+        public int rebirthCount;
         public string currency;
         public string lifetimeEarned;
         public string highestBalance;
@@ -427,11 +431,6 @@ public class GameManager : MonoBehaviour
     public void AddCurrency()
     {
         long payout = CurrentIncome;
-
-        if (PrestigeManager.Instance != null)
-        {
-            payout = (long)(payout * PrestigeManager.Instance.IncomeMultiplier);
-        }
 
         StreakGoals.Track(StreakGoals.IncomeKey, payout);
         CreditCurrency(payout);
@@ -592,6 +591,12 @@ public class GameManager : MonoBehaviour
 
         _clickPower = System.Math.Max(1, PlayerPrefs.GetInt(ClickPowerKey, _clickPower));
         _clickPowerLevel = System.Math.Max(1, PlayerPrefs.GetInt(ClickPowerLevelKey, 1));
+        // Remove the old starting bonus while keeping each purchased +1.
+        if (PlayerPrefs.GetInt("RebirthCount", 0) > 0 &&
+            (long)_clickPower - _clickPowerLevel == 99)
+        {
+            _clickPower = _clickPowerLevel;
+        }
         _criticalChanceLevel = Mathf.Clamp(PlayerPrefs.GetInt(CriticalChanceLevelKey, 0), 0, ClickRules.MaxChanceLevel);
         _criticalMultiplierLevel = Mathf.Clamp(PlayerPrefs.GetInt(CriticalMultiplierLevelKey, 0), 0, ClickRules.MaxMultiplierLevel);
 
@@ -696,6 +701,8 @@ public class GameManager : MonoBehaviour
         {
             var backup = new SaveBackup
             {
+                prestigePoints = PlayerPrefs.GetInt("PrestigePoints", 0),
+                rebirthCount = PlayerPrefs.GetInt("RebirthCount", 0),
                 incomeBoostEndUtcTicks = _incomeBoost.EndUtcTicks.ToString(),
                 dailyClaimDayUtcTicks = _dailyReward.LastClaimDayUtcTicks.ToString(),
                 currency = _mainCurrency.ToString(),
@@ -958,6 +965,10 @@ public class GameManager : MonoBehaviour
 
     public void ResetForRebirth()
     {
+        _clickPower = InitialClickPower;
+        _clickPowerLevel = 1;
+        _clickPowerCost = EconomyBalance.ClickPowerCost(_clickPowerLevel);
+
         _mainCurrency = 0;
         _currentIncome = 1;
 
