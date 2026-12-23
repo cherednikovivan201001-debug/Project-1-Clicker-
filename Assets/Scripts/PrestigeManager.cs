@@ -27,8 +27,40 @@ public class PrestigeManager : MonoBehaviour
         RefreshPanel();
     }
 
+    private float _nextRefresh;
+    private long _lastCoins = -1;
+
+    private void Update()
+    {
+        if (!_prestigeRequirementText || !_prestigeRequirementText.isActiveAndEnabled ||
+            !GameManager.Instance || Time.unscaledTime < _nextRefresh) return;
+        _nextRefresh = Time.unscaledTime + 0.2f;
+        if (_lastCoins != GameManager.Instance.MainCurrency) RefreshRequirement();
+    }
+
+    private void RefreshRequirement()
+    {
+        if (!_prestigeRequirementText || !GameManager.Instance) return;
+        _lastCoins = GameManager.Instance.MainCurrency;
+        long cost = RebirthCost;
+        _prestigeRequirementText.enableAutoSizing = true;
+        _prestigeRequirementText.fontSizeMin = 14;
+        _prestigeRequirementText.text = CanRebirth(_lastCoins) ? "READY  |  +1 Prestige Point" :
+            $"{NumberFormatter.FormatNumber(_lastCoins)} / {NumberFormatter.FormatNumber(cost)}  |  {NumberFormatter.FormatNumber(cost - _lastCoins)} left";
+    }
+
     private void RefreshPanel()
     {
+        string price = NumberFormatter.FormatNumber(RebirthCost);
+        RefreshRequirement();
+
+        if (_confirmRebirthPanel != null)
+        {
+            var label = _confirmRebirthPanel.transform.Find("ConfirmText")?.GetComponent<TMP_Text>();
+            if (label != null)
+                label.text = $"Rebirth? +1 point (+25% income)\nRequires {price} coins.\nCoins, upgrades and locations reset. Crit stays.";
+        }
+
         if (_prestigePointsText != null)
             _prestigePointsText.text = "Prestige Points: " + PrestigePoints;
         if (_prestigeBonusText != null)
@@ -36,9 +68,11 @@ public class PrestigeManager : MonoBehaviour
                 IncomeMultiplier.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    public long RebirthCost => EconomyBalance.RebirthCost(RebirthCount);
+
     public bool CanRebirth(long currentCoins)
     {
-        return currentCoins >= 1000;
+        return currentCoins >= RebirthCost;
     }   
 
     public int CalculatePrestigePoints(long currentCoins)
@@ -66,6 +100,8 @@ public class PrestigeManager : MonoBehaviour
         PrestigePoints += pointsToAdd;
         RebirthCount++;
 
+        AchievementManager.Instance?.CheckFirstRebirth();
+
         PlayerPrefs.SetInt("PrestigePoints", PrestigePoints);
         PlayerPrefs.SetInt("RebirthCount", RebirthCount);
 
@@ -80,7 +116,9 @@ public class PrestigeManager : MonoBehaviour
 
     public void OpenConfirmRebirth()
     {
-        _confirmRebirthPanel.SetActive(true);
+        RefreshRequirement();
+        if (GameManager.Instance && CanRebirth(GameManager.Instance.MainCurrency))
+            _confirmRebirthPanel.SetActive(true);
     }
 
     public void CancelRebirth()

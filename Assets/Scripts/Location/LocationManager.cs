@@ -50,16 +50,16 @@ public class LocationManager : MonoBehaviour
                 return 0L;
 
             case LocationType.Desert:
-                return 100_000_000_000L;
+                return 250_000_000L;
 
             case LocationType.IceWorld:
-                return 1_000_000_000_000L;
+                return 4_000_000_000L;
 
             case LocationType.Volcano:
-                return 10_000_000_000_000L;
+                return 64_000_000_000L;
 
             case LocationType.Space:
-                return 100_000_000_000_000L;
+                return 1_000_000_000_000L;
 
             default:
                 return 0L;
@@ -99,7 +99,7 @@ public class LocationManager : MonoBehaviour
         if (GameManager.Instance.MainCurrency < cost)
             return false;
 
-        GameManager.Instance.SpendCurrency(cost);
+        if (cost <= 0) return false;
 
         switch (location)
         {
@@ -121,6 +121,7 @@ public class LocationManager : MonoBehaviour
         }
 
         SaveLocations();
+        GameManager.Instance.PayForLocation(cost);
 
         return true;
     }
@@ -130,8 +131,26 @@ public class LocationManager : MonoBehaviour
         PlayerPrefs.SetInt(IceWorldUnlockedKey, _iceWorldUnlocked ? 1 : 0);
         PlayerPrefs.SetInt(VolcanoUnlockedKey, _volcanoUnlocked ? 1 : 0);
         PlayerPrefs.SetInt(SpaceUnlockedKey, _spaceUnlocked ? 1 : 0);
+    }
 
-        PlayerPrefs.Save();
+    public static void ResetForRebirth()
+    {
+        // GameManager saves all rebirth changes together.
+        PlayerPrefs.SetInt(DesertUnlockedKey, 0);
+        PlayerPrefs.SetInt(IceWorldUnlockedKey, 0);
+        PlayerPrefs.SetInt(VolcanoUnlockedKey, 0);
+        PlayerPrefs.SetInt(SpaceUnlockedKey, 0);
+        PlayerPrefs.SetInt(CurrentLocationKey, (int)LocationType.Forest);
+
+        var manager = Instance;
+        if (!manager) return;
+        manager.LoadLocations();
+        if (!manager._locationBackground) return;
+        manager.StopAllCoroutines();
+        manager.UpdateBackground();
+        var color = manager._locationBackground.color;
+        color.a = 1f;
+        manager._locationBackground.color = color;
     }
 
     private void LoadLocations()
@@ -153,7 +172,11 @@ public class LocationManager : MonoBehaviour
 
         _currentLocation = location;
 
-        StartCoroutine(ChangeBackgroundSmoothly());
+        if (_locationBackground != null)
+        {
+            StopAllCoroutines();
+            StartCoroutine(ChangeBackgroundSmoothly());
+        }
 
         PlayerPrefs.SetInt(CurrentLocationKey, (int)_currentLocation);
         PlayerPrefs.Save();
@@ -161,9 +184,11 @@ public class LocationManager : MonoBehaviour
         return true;
     }
 
-    public double GetLocationMultiplier()
+    public double GetLocationMultiplier() => MultiplierFor(_currentLocation);
+
+    public static double MultiplierFor(LocationType location)
     {
-        switch (_currentLocation)
+        switch (location)
         {
             case LocationType.Forest:
                 return 1.0;
@@ -172,13 +197,13 @@ public class LocationManager : MonoBehaviour
                 return 1.5;
 
             case LocationType.IceWorld:
-                return 2.0;
+                return 2.25;
 
             case LocationType.Volcano:
-                return 3.0;
+                return 3.4;
 
             case LocationType.Space:
-                return 5.0;
+                return 5.1;
 
             default:
                 return 1.0;
@@ -219,13 +244,13 @@ public class LocationManager : MonoBehaviour
 
     private IEnumerator ChangeBackgroundSmoothly()
     {
-        float time = 0f;
+        float time = 0f; float startAlpha = _locationBackground.color.a;
 
         while (time < _backgroundFadeDuration)
         {
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
 
-            float alpha = 1f - (time / _backgroundFadeDuration);
+            float alpha = Mathf.Lerp(startAlpha, 0f, time / _backgroundFadeDuration);
 
             Color color = _locationBackground.color;
             color.a = alpha;
@@ -240,7 +265,7 @@ public class LocationManager : MonoBehaviour
 
         while (time < _backgroundFadeDuration)
         {
-            time += Time.deltaTime;
+            time += Time.unscaledDeltaTime;
 
             float alpha = time / _backgroundFadeDuration;
 

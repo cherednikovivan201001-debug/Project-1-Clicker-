@@ -22,7 +22,7 @@ public static class ClickRules
     public static long ChanceCost(int level, int power) => (long)Math.Ceiling(100 * Math.Pow(1.5, Math.Max(0, Math.Min(MaxChanceLevel, level))) * Math.Max(1, power / 5.0));
     public static long MultiplierCost(int level, int power) => (long)Math.Ceiling((level <= 0 ? 1000 : 5000) * Math.Max(1, power / 10.0));
 
-    public static ClickResult Roll(int power, int chanceLevel, int multiplierLevel, double roll)
+    public static ClickResult Roll(int power, int chanceLevel, int multiplierLevel, double roll, long baseIncome = 0)
     {
         ClickKind kind = roll < LuckyChance ? ClickKind.Lucky
             : roll < LuckyChance + SuperCriticalChance ? ClickKind.SuperCritical
@@ -32,6 +32,11 @@ public static class ClickRules
     : kind == ClickKind.SuperCritical ? 25
     : kind == ClickKind.Critical ? CriticalMultiplier(multiplierLevel)
     : 1;
-        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = (long)Math.Max(1, power) * 500 * multiplier };
+        // Each power level adds 0.1% of one unboosted payout, capped at 5%.
+        int units = Math.Min(50, Math.Max(1, power));
+        baseIncome = Math.Max(0L, baseIncome);
+        long share = baseIncome / 1000 * units + baseIncome % 1000 * units / 1000;
+        long normal = 5L * Math.Max(1, power) + share;
+        return new ClickResult { Kind = kind, Multiplier = multiplier, Amount = normal > long.MaxValue / multiplier ? long.MaxValue : normal * multiplier };
     }
 }

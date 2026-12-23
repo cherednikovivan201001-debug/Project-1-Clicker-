@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections;
+
 
 public class ClickerButton : MonoBehaviour
 {
@@ -18,145 +18,65 @@ public class ClickerButton : MonoBehaviour
         _originalScale = transform.localScale;
     }
 
+    private float _pressUntil, _criticalUntil, _luckyUntil, _flashUntil;
+    private float _criticalDuration;
+
     public void OnClicker()
     {
-        //Debug.Log("COIN CLICK WORKS");
-
         ClickStreakManager.Instance?.RegisterClick();
-
-        ClickResult result = GameManager.Instance.PerformClick(Random.value);
-
-        if (result.Kind == ClickKind.SuperCritical)
+        var result = GameManager.Instance.PerformClick(Random.value);
+        float now = Time.unscaledTime;
+        switch (result.Kind)
         {
-            //Debug.Log("SUPER CRITICAL x" + result.Multiplier + ": " + result.Amount);
-            AudioManager.Instance.PlayCritical();
-            StartCoroutine(ShowSuperCriticalEffect());
-            StartCoroutine(ShowSuperCriticalFlash());
+            case ClickKind.SuperCritical:
+            case ClickKind.Critical:
+                AudioManager.Instance?.PlayCritical();
+                bool super = result.Kind == ClickKind.SuperCritical;
+                if (super || now >= _criticalUntil || _criticalDuration < .5f)
+                {
+                    _criticalDuration = super ? .6f : .3f;
+                    _criticalUntil = now + _criticalDuration;
+                }
+                if (super) _flashUntil = now + .18f;
+                break;
+            case ClickKind.Lucky:
+                AudioManager.Instance?.PlayLucky();
+                _luckyUntil = now + .5f;
+                break;
+            default:
+                AudioManager.Instance?.PlayClick();
+                break;
         }
-        else if (result.Kind == ClickKind.Critical) 
-        {
-            //Debug.Log("Critical x" + result.Multiplier + ": " + result.Amount);
-            AudioManager.Instance.PlayCritical();
-
-            StartCoroutine(ShowCriticalEffect());
-        }
-        else if (result.Kind == ClickKind.Lucky)
-        {
-            //Debug.Log("Lucky x" + result.Multiplier + ": " + result.Amount);
-            AudioManager.Instance.PlayLucky();
-
-            StartCoroutine(ShowLuckyEffect());
-        }
-        else
-        {
-            AudioManager.Instance.PlayClick();
-        }
-
-
-        _floatingIncome.Show(result.Amount, result.Kind, result.Multiplier);
- 
-        StartCoroutine(ClickerAnimation());
+        if (_floatingIncome) _floatingIncome.Show(result.Amount, result.Kind, result.Multiplier);
+        _pressUntil = now + .1f;
+        enabled = true;
     }
 
-    private IEnumerator ClickerAnimation()
+    private static void Animate(GameObject effect, float remaining, float duration, float end)
     {
-        transform.localScale = _originalScale * 0.85f;
+        if (!effect) return;
+        if (effect.activeSelf != (remaining > 0)) effect.SetActive(remaining > 0);
+        if (remaining > 0)
+            effect.transform.localScale = Vector3.one * Mathf.Lerp(end, .5f, remaining / duration);
+    }
 
-        yield return new WaitForSeconds(0.08f);
+    private void Update()
+    {
+        float now = Time.unscaledTime;
+        transform.localScale = _originalScale * (1f - .14f * Mathf.Clamp01((_pressUntil - now) * 10f));
+        Animate(_criticalEffect, _criticalUntil - now, _criticalDuration, _criticalDuration > .5f ? 2f : 1.3f);
+        Animate(_luckyEffect, _luckyUntil - now, .5f, 1.5f);
+        Animate(_superCriticalFlash, _flashUntil - now, .18f, 1.5f);
+        if (now >= _pressUntil && now >= _criticalUntil && now >= _luckyUntil && now >= _flashUntil)
+            enabled = false;
+    }
 
+    private void OnDisable()
+    {
         transform.localScale = _originalScale;
-    }
-
-    private IEnumerator ShowCriticalEffect()
-    {
-        _criticalEffect.SetActive(true);
-        _criticalEffect.transform.localScale = Vector3.one * 0.5f;
-
-        float time = 0f;
-        float duration = 0.3f;
-
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-            float progress = time / duration;
-
-            _criticalEffect.transform.localScale =
-                Vector3.Lerp(Vector3.one * 0.5f, Vector3.one * 1.3f, progress);
-
-            yield return null;
-        }
-
-        _criticalEffect.SetActive(false);
-    }
-
-    private IEnumerator ShowSuperCriticalEffect()
-    {
-        _criticalEffect.SetActive(true);
-        _criticalEffect.transform.localScale = Vector3.one * 0.5f;
-
-        float time = 0f;
-        float duration = 0.7f;
-
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-            float progress = time / duration;
-
-            _criticalEffect.transform.localScale =
-                Vector3.Lerp(Vector3.one * 0.5f, Vector3.one * 2f, progress);
-
-            yield return null;
-        }
-
-        _criticalEffect.SetActive(false);
-    }
-
-    private IEnumerator ShowLuckyEffect()
-    {
-        _luckyEffect.SetActive(true);
-
-        _luckyEffect.transform.localScale = Vector3.one * 0.4f;
-
-        float time = 0f;
-        float duration = 0.5f;
-
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-
-            float progress = time / duration;
-
-            _luckyEffect.transform.localScale =
-                Vector3.Lerp(Vector3.one * 0.4f, Vector3.one * 1.5f, progress);
-
-            yield return null;
-        }
-
-        _luckyEffect.SetActive(false);
-    }
-
-    private IEnumerator ShowSuperCriticalFlash()
-    {
-        _superCriticalFlash.SetActive(true);
-
-        _superCriticalFlash.transform.localScale = Vector3.one * 0.5f;
-
-        float time = 0f;
-        float duration = 0.25f;
-
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-
-            float progress = time / duration;
-
-            _superCriticalFlash.transform.localScale =
-                Vector3.Lerp(Vector3.one * 0.5f, Vector3.one * 1.5f, progress);
-
-            yield return null;
-        }
-
-        _superCriticalFlash.SetActive(false);
+        _pressUntil = _criticalUntil = _luckyUntil = _flashUntil = 0;
+        if (_criticalEffect) _criticalEffect.SetActive(false);
+        if (_luckyEffect) _luckyEffect.SetActive(false);
+        if (_superCriticalFlash) _superCriticalFlash.SetActive(false);
     }
 }
-

@@ -120,7 +120,7 @@ public class ClickStreakManager : MonoBehaviour
 public static class StreakGoals
 {
     public static readonly int[] Targets = { 10, 25, 50, 100, 250 };
-    public static readonly int[] Payouts = { 30, 90, 300, 900, 3600 };
+    public static readonly int[] Payouts = { 3, 6, 12, 25, 50 };
     private static readonly int[] PreviousPayouts = { 2, 5, 10, 20, 50 };
     public const string UpdatedKey = "streak_rewards_v2_paid";
     public const string PaidKey = "streak_paid_count";

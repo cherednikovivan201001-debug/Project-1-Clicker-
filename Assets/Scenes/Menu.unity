@@ -6121,12 +6121,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 61fc30522f3f9754ea64999276a87b82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
-  _audioSource: {fileID: 1825978365}
+  _audioSource: {fileID: 1825978364}
   _musicSource: {fileID: 1825978365}
   _clickSound: {fileID: 8300000, guid: 4190d62c351b4b04ebe4bf92ad1f9f4d, type: 3}
   _upgradeSound: {fileID: 8300000, guid: 08da9875267ef8448adae2684885cae0, type: 3}
   _criticalSound: {fileID: 8300000, guid: 83d3aa293767d0b4cb479b9aa0810209, type: 3}
-  _luckySound: {fileID: 0}
+  _luckySound: {fileID: 8300000, guid: f32f2666e813b50458badf6e38c6754c, type: 3}
 --- !u!4 &1825978367
 Transform:
   m_ObjectHideFlags: 0

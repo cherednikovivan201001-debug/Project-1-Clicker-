@@ -1,11 +1,12 @@
-using JetBrains.Annotations;
+
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
-using static UnityEngine.Rendering.DebugManager;
 
+
+[DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
 
@@ -63,7 +64,7 @@ public class GameManager : MonoBehaviour
     private static readonly System.Globalization.CultureInfo Invariant = System.Globalization.CultureInfo.InvariantCulture;
 
     public static long HighestBalance => System.Math.Max(StreakGoals.Read(StreakGoals.BalanceKey),
-        System.Math.Max(StreakGoals.Read(CurrencyKey), PlayerPrefs.GetInt(CurrencyKey, 0)));
+        PlayerPrefs.GetString(CurrencyKey, "").Length > 0 ? StreakGoals.Read(CurrencyKey) : PlayerPrefs.GetInt(CurrencyKey, 0));
 
     public static decimal LifetimeEarned
     {
@@ -114,7 +115,8 @@ public class GameManager : MonoBehaviour
             ClickPower,
             _criticalChanceLevel,
             _criticalMultiplierLevel,
-            roll
+            roll,
+            BaseIncome
         );
 
         double locationMultiplier = 1.0;
@@ -124,18 +126,13 @@ public class GameManager : MonoBehaviour
             locationMultiplier = LocationManager.Instance.GetLocationMultiplier();
         }
 
-        long finalAmount = (long)(result.Amount * locationMultiplier);
-
+        double amount = result.Amount * locationMultiplier;
         if (PrestigeManager.Instance != null)
-        {
-            finalAmount = (long)(finalAmount * PrestigeManager.Instance.IncomeMultiplier);
-        }
-
+            amount *= PrestigeManager.Instance.IncomeMultiplier;
         if (ClickStreakManager.Instance != null)
-        {
-            finalAmount = (long)(finalAmount * ClickStreakManager.Instance.GetStreakMultiplier());
-        }
+            amount *= ClickStreakManager.Instance.GetStreakMultiplier();
 
+        long finalAmount = amount >= long.MaxValue ? long.MaxValue : (long)amount;
         CreditCurrency(finalAmount);
         StreakGoals.Track(StreakGoals.ClickKey, finalAmount);
 
@@ -309,13 +306,15 @@ public class GameManager : MonoBehaviour
         "click_overlord_unlocked", DailyStreakKey, EconomyVersionKey,
         CriticalChanceLevelKey, CriticalMultiplierLevelKey,
         FactoryLvlKey, LaboratoryLvlKey, RobotLvlKey, SpaceStationLvlKey,
-        QuantumCoreLvlKey, GalaxyGeneratorLvlKey, BlackHoleLvlKey
+        QuantumCoreLvlKey, GalaxyGeneratorLvlKey, BlackHoleLvlKey,
+        "desert_unlocked", "ice_world_unlocked", "volcano_unlocked", "space_unlocked",
+        "current_location", "BestStreak", StreakGoals.PaidKey, StreakGoals.UpdatedKey, "TutorialCompleted"
     };
 
     [System.Serializable]
     private class SaveBackup
     {
-        public int version = 4;
+        public int version = 5;
         public int prestigePoints;
         public int rebirthCount;
         public string currency;
@@ -340,7 +339,7 @@ public class GameManager : MonoBehaviour
         if (IsClickPowerMaxed) return;
         if (_mainCurrency < _clickPowerCost)
         {
-            MessageUI.Instance.ShownotEnoughMoney();
+            MessageUI.Instance?.ShownotEnoughMoney();
             return;
         }
 
@@ -352,7 +351,7 @@ public class GameManager : MonoBehaviour
 
         _clickPowerCost = EconomyBalance.ClickPowerCost(_clickPowerLevel);
 
-        AudioManager.Instance.PlayUpgrade();
+        AudioManager.Instance?.PlayUpgrade();
 
         SaveData();
     }
@@ -370,6 +369,7 @@ public class GameManager : MonoBehaviour
 
         Instance = this;
 
+        RepairSave();
         LoadData();
 
         _earned = System.Math.Max(LifetimeEarned, (decimal)_mainCurrency);
@@ -435,7 +435,7 @@ public class GameManager : MonoBehaviour
         StreakGoals.Track(StreakGoals.IncomeKey, payout);
         CreditCurrency(payout);
 
-        Debug.Log(_mainCurrency);
+
     }
 
     public void AddCurrency(long amount)
@@ -452,6 +452,12 @@ public class GameManager : MonoBehaviour
         _earned = System.Math.Min(_earned, decimal.MaxValue - credited) + credited;
         StreakGoals.Track(StreakGoals.BalanceKey, _mainCurrency);
     }
+    internal void PayForLocation(long cost)
+    {
+        SpendCurrency(cost);
+        SaveData();
+    }
+
     public void SpendCurrency(long currency)
     {
         _mainCurrency -= currency;
@@ -539,7 +545,118 @@ public class GameManager : MonoBehaviour
         _saveTimer = 0f;
         WriteSaveBackup();
 
-        Debug.Log("Game Saved");
+
+    }
+
+    private static bool ValidNumber(string value) =>
+        long.TryParse(value, out long number) && number >= 0;
+
+    private static bool ValidTime(string value)
+    {
+        if (!long.TryParse(value, out long binary)) return false;
+        try
+        {
+            var date = System.DateTime.FromBinary(binary);
+            return date.Year >= 2000 && date <= System.DateTime.Now.AddMinutes(5);
+        }
+        catch (System.ArgumentException) { return false; }
+    }
+
+    private static bool ValidInt(string key, int value)
+    {
+        if (value < 0) return false;
+        if (key.EndsWith("Lvl") || key == ClickPowerLevelKey || key == ClickPowerKey)
+            return value >= 1 && value <= 512;
+        if (key == CriticalChanceLevelKey) return value <= ClickRules.MaxChanceLevel;
+        if (key == CriticalMultiplierLevelKey) return value <= ClickRules.MaxMultiplierLevel;
+        if (key == DailyStreakKey) return value <= DailyRewardState.CycleLength;
+        if (key == "current_location") return value <= 4;
+        if (key == StreakGoals.PaidKey) return value <= StreakGoals.Targets.Length;
+        if (key == "PrestigePoints" || key == "RebirthCount") return value <= 1000000;
+        if (key.EndsWith("_unlocked") || key == StreakGoals.UpdatedKey || key == "TutorialCompleted")
+            return value <= 1;
+        return true;
+    }
+
+    private static bool IsDerivedString(string key) =>
+        key == CurrentIncomeKey || key == ClickPowerCostKey || key == PickaxeCostKey ||
+        key == GloweCostKey || key == CubeCostKey;
+
+    private static SaveBackup ReadBackup()
+    {
+        string path = Path.Combine(Application.persistentDataPath, "clicker-save.json");
+        foreach (var name in new[] { path, path + ".bak" })
+        {
+            try
+            {
+                if (!File.Exists(name) || new FileInfo(name).Length > 65536) continue;
+                var copy = JsonUtility.FromJson<SaveBackup>(File.ReadAllText(name));
+                if (copy == null || (copy.version != 4 && copy.version != 5) ||
+                    copy.values == null || copy.values.Length != BackupIntKeys.Length - (copy.version == 4 ? 9 : 0) ||
+                    !ValidNumber(copy.currency) || !ValidTime(copy.lastSaveTime) ||
+                    !ValidInt("PrestigePoints", copy.prestigePoints) || !ValidInt("RebirthCount", copy.rebirthCount))
+                    continue;
+                bool valid = true;
+                for (int i = 0; i < copy.values.Length; i++)
+                {
+                    string key = BackupIntKeys[i];
+                    if (IsDerivedString(key)) continue;
+                    if (!ValidInt(key, copy.values[i])) valid = false;
+                }
+                if (valid) return copy;
+            }
+            catch (System.Exception ex) { Debug.LogWarning("Unreadable save backup: " + ex.Message); }
+        }
+        return null;
+    }
+
+    private static void RepairSave()
+    {
+        // An empty profile is a fresh start. Do not resurrect a deliberately cleared profile.
+        if (!PlayerPrefs.HasKey(CurrencyKey) && !PlayerPrefs.HasKey(LastSaveTimeKey) &&
+            !PlayerPrefs.HasKey(EconomyVersionKey)) return;
+        SaveBackup copy = null;
+        bool checkedBackup = false;
+        SaveBackup Backup()
+        {
+            if (!checkedBackup) { copy = ReadBackup(); checkedBackup = true; }
+            return copy;
+        }
+
+        string rawCurrency = PlayerPrefs.GetString(CurrencyKey, "");
+        bool legacy = rawCurrency.Length == 0 && PlayerPrefs.GetInt(CurrencyKey, -1) >= 0;
+        if (!legacy && !ValidNumber(rawCurrency))
+            PlayerPrefs.SetString(CurrencyKey, Backup()?.currency ?? "0");
+        if (!ValidTime(PlayerPrefs.GetString(LastSaveTimeKey, "")))
+            PlayerPrefs.SetString(LastSaveTimeKey, Backup()?.lastSaveTime ?? System.DateTime.Now.ToBinary().ToString());
+        if (!decimal.TryParse(PlayerPrefs.GetString(EarnedKey, ""), System.Globalization.NumberStyles.Integer,
+            Invariant, out decimal earned) || earned < 0)
+            PlayerPrefs.SetString(EarnedKey, Backup()?.lifetimeEarned ?? "0");
+
+        for (int i = 0; i < BackupIntKeys.Length; i++)
+        {
+            string key = BackupIntKeys[i];
+            // Income and costs are strings recalculated from levels, not int preferences.
+            if (IsDerivedString(key)) continue;
+            if (ValidInt(key, PlayerPrefs.GetInt(key, -1))) continue;
+            if (!PlayerPrefs.HasKey(key) && (key.StartsWith("click_") && key.EndsWith("_unlocked") || key == "first_steps_unlocked")) continue;
+            var backup = Backup();
+            int fallback = ValidInt(key, 0) ? 0 : 1;
+            PlayerPrefs.SetInt(key, backup != null && i < backup.values.Length ? backup.values[i] : fallback);
+        }
+        if (!ValidInt("PrestigePoints", PlayerPrefs.GetInt("PrestigePoints", -1)))
+            PlayerPrefs.SetInt("PrestigePoints", Backup()?.prestigePoints ?? 0);
+        if (!ValidInt("RebirthCount", PlayerPrefs.GetInt("RebirthCount", -1)))
+            PlayerPrefs.SetInt("RebirthCount", Backup()?.rebirthCount ?? 0);
+        long now = System.DateTime.UtcNow.Ticks;
+        void RepairTicks(string key, long limit)
+        {
+            if (long.TryParse(PlayerPrefs.GetString(key, ""), out long ticks) && ticks >= 0 && ticks <= limit) return;
+            string saved = key == IncomeBoostEndKey ? Backup()?.incomeBoostEndUtcTicks : Backup()?.dailyClaimDayUtcTicks;
+            PlayerPrefs.SetString(key, long.TryParse(saved, out ticks) && ticks >= 0 && ticks <= limit ? saved : "0");
+        }
+        RepairTicks(IncomeBoostEndKey, now + IncomeBoostState.DurationSeconds * System.TimeSpan.TicksPerSecond);
+        RepairTicks(DailyClaimDayKey, now);
     }
 
     private void LoadData()
@@ -552,7 +669,7 @@ public class GameManager : MonoBehaviour
         string savedCurrency = PlayerPrefs.GetString(CurrencyKey, "");
         if (!long.TryParse(savedCurrency, out _mainCurrency))
         {
-            _mainCurrency = PlayerPrefs.GetInt(CurrencyKey, 0);
+            _mainCurrency = System.Math.Max(0, PlayerPrefs.GetInt(CurrencyKey, 0));
         }
         string savedIncome = PlayerPrefs.GetString(CurrentIncomeKey, "1");
 
@@ -580,7 +697,7 @@ public class GameManager : MonoBehaviour
     _UpgradeLevels[UpgradeType.BlackHole]
 );
         // Preserve earned income from saves made with earlier upgrade values.
-        if (long.TryParse(savedIncome, out long previousIncome))
+        if (long.TryParse(savedIncome, out long previousIncome) && previousIncome <= long.MaxValue / 10000)
             _currentIncome = System.Math.Max(_currentIncome, previousIncome);
 
 
@@ -713,7 +830,9 @@ public class GameManager : MonoBehaviour
             };
             for (int i = 0; i < BackupIntKeys.Length; i++)
             {
-                backup.values[i] = PlayerPrefs.GetInt(BackupIntKeys[i], 0);
+                string key = BackupIntKeys[i];
+                if (IsDerivedString(key)) continue;
+                backup.values[i] = PlayerPrefs.GetInt(key, 0);
             }
 
             Directory.CreateDirectory(Application.persistentDataPath);
@@ -813,9 +932,7 @@ public class GameManager : MonoBehaviour
         if (_totalClicks < int.MaxValue)
             _totalClicks++;
 
-        PlayerPrefs.SetInt(TotalClicksKey, _totalClicks);
         AchievementManager.Instance?.CheckAchievements(_totalClicks);
-        PlayerPrefs.Save();
     }
 
     public void RequestUpgrade(UpgradeType type)
@@ -828,13 +945,13 @@ public class GameManager : MonoBehaviour
         if (_mainCurrency < costs)
         {
             Debug.Log("Not enough currency to upgrade");
-            MessageUI.Instance.ShownotEnoughMoney();
+            MessageUI.Instance?.ShownotEnoughMoney();
             return;
         }
 
         long gain = EconomyBalance.UpgradeGain(type, _UpgradeLevels[type]);
 
-        _currentIncome += gain;
+        _currentIncome = System.Math.Min(_currentIncome, long.MaxValue - gain) + gain;
 
         _UpgradeLevels[type]++;
 
@@ -843,7 +960,7 @@ public class GameManager : MonoBehaviour
 
         SpendCurrency(costs);
 
-        AudioManager.Instance.PlayUpgrade();
+        AudioManager.Instance?.PlayUpgrade();
 
         SaveData();
     }
@@ -854,7 +971,7 @@ public class GameManager : MonoBehaviour
 
         if (_mainCurrency < totalCost)
         {
-            MessageUI.Instance.ShownotEnoughMoney();
+            MessageUI.Instance?.ShownotEnoughMoney();
             return;
         }
 
@@ -965,10 +1082,13 @@ public class GameManager : MonoBehaviour
 
     public void ResetForRebirth()
     {
+        LocationManager.ResetForRebirth();
         _clickPower = InitialClickPower;
         _clickPowerLevel = 1;
         _clickPowerCost = EconomyBalance.ClickPowerCost(_clickPowerLevel);
 
+        _timer = 0f;
+        _incomeBoost = new IncomeBoostState();
         _mainCurrency = 0;
         _currentIncome = 1;
 

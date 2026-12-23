@@ -1,6 +1,6 @@
 using TMPro;
 using UnityEngine;
-using System.Collections;
+
 
 public class FloatingIncome : MonoBehaviour
 {
@@ -19,39 +19,30 @@ public class FloatingIncome : MonoBehaviour
 
     public void Show(long amount, ClickKind kind, int multiplier)
     {
-        StopAllCoroutines();
+        enabled = true;
 
         transform.localPosition = _startPosition;
         string formatted = NumberFormatter.FormatNumber(amount);
         _text.color = kind == ClickKind.Lucky ? new Color(1f, 0.8f, 0.15f, 1f)
-            : kind == ClickKind.Critical ? new Color(1f, 0.5f, 0.2f, 1f) : _normalColor;
+            : kind == ClickKind.Critical || kind == ClickKind.SuperCritical ? new Color(1f, 0.5f, 0.2f, 1f) : _normalColor;
         _text.text = kind == ClickKind.Lucky ? "LUCKY x10!\n+" + formatted
-            : kind == ClickKind.Critical ? "CRITICAL x" + multiplier + "!\n+" + formatted : "+" + formatted;
+            : kind == ClickKind.Critical || kind == ClickKind.SuperCritical ? "CRITICAL x" + multiplier + "!\n+" + formatted : "+" + formatted;
 
 
-            StartCoroutine(Animate());
+        _startTime = Time.unscaledTime;
     }
 
-    private IEnumerator Animate()
+    private float _startTime;
+    private void Update()
     {
-        Vector3 start = _startPosition;
-        Vector3 end = start + Vector3.up * 80f;
+        float t = Mathf.Clamp01((Time.unscaledTime - _startTime) / .6f);
+        transform.localPosition = _startPosition + Vector3.up * (80f * t * (2f - t));
+        _text.alpha = 1f - Mathf.InverseLerp(.55f, 1f, t);
+        if (t >= 1f) enabled = false;
+    }
 
-        float time = 0f;
-        float duration = 0.6f;
-
-        while (time < duration)
-        {
-            time += Time.deltaTime;
-
-            float progress = time / duration;
-
-            transform.localPosition =
-                Vector3.Lerp(start, end, progress);
-
-            yield return null;
-        }
-
+    private void OnDisable()
+    {
         _text.text = "";
         transform.localPosition = _startPosition;
     }

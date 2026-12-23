@@ -7,26 +7,14 @@ public class SettingsManager : MonoBehaviour
 
     [SerializeField] private Slider _musicSlider;
 
-    private void Start()
+    private void OnEnable()
     {
-        _sfxSlider.value = PlayerPrefs.GetFloat("SFXVolume", 1f);
-
-        _musicSlider.value = PlayerPrefs.GetFloat("MusicVolume", 1f);
+        if (_sfxSlider) _sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("SFXVolume", .75f));
+        if (_musicSlider) _musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("MusicVolume", .35f));
     }
 
-    public void SetSFXVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("SFXVolume", volume);
-        PlayerPrefs.Save();
-
-        AudioManager.Instance.SetSFXVolume(volume);
-    }
-
-    public void SetMusicVolume(float volume)
-    {
-        PlayerPrefs.SetFloat("MusicVolume", volume);
-        PlayerPrefs.Save();
-
-        AudioManager.Instance.SetMusicVolume(volume);
-    }
+    public void SetSFXVolume(float volume) => AudioManager.Instance?.SetSFXVolume(volume);
+    public void SetMusicVolume(float volume) => AudioManager.Instance?.SetMusicVolume(volume);
+    private void OnDisable() => PlayerPrefs.Save();
+    private void OnApplicationPause(bool paused) { if (paused) PlayerPrefs.Save(); }
 }

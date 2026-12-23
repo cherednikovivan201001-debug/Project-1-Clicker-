@@ -31,81 +31,62 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        _sfxVolume = PlayerPrefs.GetFloat("SFXVolume", 1f);
-        _musicVolume = PlayerPrefs.GetFloat("MusicVolume", 1f);
+        _sfxVolume = PlayerPrefs.GetFloat("SFXVolume", .75f);
+        _musicVolume = PlayerPrefs.GetFloat("MusicVolume", .35f);
         _soundEnabled = PlayerPrefs.GetInt("SoundEnabled", 1) == 1;
 
         ApplyVolume();
     }
 
     public void SetSFXVolume(float volume)
-{
-    Debug.Log("SFX SAVED: " + volume);
-
-    PlayerPrefs.SetFloat("SFXVolume", volume);
-    PlayerPrefs.Save();
-}
+    {
+        _sfxVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("SFXVolume", _sfxVolume);
+        ApplyVolume();
+    }
 
     public void SetMusicVolume(float volume)
     {
-        _musicVolume = volume;
-
-        PlayerPrefs.SetFloat("MusicVolume", volume);
-
+        _musicVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("MusicVolume", _musicVolume);
         ApplyVolume();
     }
 
     public void SetSoundEnabled(bool enabled)
     {
         _soundEnabled = enabled;
-
         PlayerPrefs.SetInt("SoundEnabled", enabled ? 1 : 0);
-
         ApplyVolume();
     }
 
     private void ApplyVolume()
     {
-        if (_audioSource != null)
-        {
-            _audioSource.volume = _soundEnabled ? _sfxVolume : 0f;
-        }
+        if (_audioSource) _audioSource.volume = _soundEnabled ? Mathf.Clamp01(_sfxVolume) : 0f;
+        if (_musicSource) _musicSource.volume = _soundEnabled ? Mathf.Clamp01(_musicVolume) : 0f;
+    }
 
-        if (_musicSource != null)
-        {
-            _musicSource.volume = _soundEnabled ? _musicVolume : 0f;
-        }
+    private float _nextClick;
+    private float _nextUpgrade;
+    private void Play(AudioClip clip, float gain)
+    {
+        if (_audioSource && clip && _soundEnabled && _sfxVolume > 0)
+            _audioSource.PlayOneShot(clip, gain);
     }
 
     public void PlayClick()
     {
-        if (_audioSource != null && _clickSound != null)
-        {
-            _audioSource.PlayOneShot(_clickSound);
-        }
+        if (Time.unscaledTime < _nextClick) return;
+        _nextClick = Time.unscaledTime + .045f;
+        Play(_clickSound, .5f);
     }
 
     public void PlayUpgrade()
     {
-        if (_audioSource != null && _upgradeSound != null)
-        {
-            _audioSource.PlayOneShot(_upgradeSound);
-        }
+        if (Time.unscaledTime < _nextUpgrade) return;
+        _nextUpgrade = Time.unscaledTime + .1f;
+        Play(_upgradeSound, .75f);
     }
 
-    public void PlayCritical()
-    {
-        if (_audioSource != null && _criticalSound != null)
-        {
-            _audioSource.PlayOneShot(_criticalSound);
-        }
-    }
-
-    public void PlayLucky()
-    {
-        if (_audioSource != null && _luckySound != null)
-        {
-            _audioSource.PlayOneShot(_luckySound);
-        }
-    }
+    public void PlayCritical() => Play(_criticalSound, .7f);
+    public void PlayLucky() => Play(_luckySound ? _luckySound : _criticalSound, .85f);
 }

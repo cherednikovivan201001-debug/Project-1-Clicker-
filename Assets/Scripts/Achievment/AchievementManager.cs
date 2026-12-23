@@ -43,6 +43,9 @@ public class AchievementManager : MonoBehaviour
         new Achievement("Click Immortal", 100000),
         new Achievement("Click Machine", 250000),
         new Achievement("Clicker Legend", 500000),
+        new Achievement("Click Millionaire", 1000000),
+        new Achievement("Click Master Supreme", 2500000),
+        new Achievement("Ultimate Clicker", 5000000),
     });
 
     private readonly Queue<string> _notifications = new Queue<string>();
@@ -51,6 +54,8 @@ public class AchievementManager : MonoBehaviour
     public int TotalClicks { get; private set; }
 
     public bool SecretStreakUnlocked { get; private set; }
+
+    public bool FirstRebirthUnlocked { get; private set; }
 
     public event Action ProgressChanged;
 
@@ -68,10 +73,19 @@ public class AchievementManager : MonoBehaviour
 
         SecretStreakUnlocked = PlayerPrefs.GetInt("SecretStreakUnlocked", 0) == 1;
 
+        FirstRebirthUnlocked = PlayerPrefs.GetInt("FirstRebirthUnlocked", 0) == 1;
+
         if (_achievementText != null)
         {
             _achievementText.text = string.Empty;
-            _achievementText.raycastTarget = false;
+            _achievementText.raycastTarget = false; 
+        }
+
+        int rebirthCount = PlayerPrefs.GetInt("RebirthCount", 0);
+
+        if (rebirthCount > 0 && !FirstRebirthUnlocked)
+        {
+            CheckFirstRebirth();
         }
     }
 
@@ -137,6 +151,26 @@ public class AchievementManager : MonoBehaviour
 
         if (_notificationRoutine == null)
             _notificationRoutine = StartCoroutine(ShowNotifications());
+    }
+
+    public void CheckFirstRebirth()
+    {
+        if (FirstRebirthUnlocked)
+        {
+            return;
+        }
+
+        FirstRebirthUnlocked = true;
+
+        PlayerPrefs.SetInt("FirstRebirthUnlocked", 1);
+        PlayerPrefs.Save();
+
+        _notifications.Enqueue("First Rebirth");
+
+        if (_notificationRoutine == null)
+        {
+            _notificationRoutine = StartCoroutine(ShowNotifications());
+        }
     }
 
     private IEnumerator ShowNotifications()

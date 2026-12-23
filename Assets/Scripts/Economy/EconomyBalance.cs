@@ -2,11 +2,18 @@
 
 public static class EconomyBalance
 {
-    public const int Version = 2;
+    public const int Version = 3;
     public const int BoostCostPayouts = 10;
     public const double UpgradeCostGrowth = 1.18;
     public const double UpgradeIncomeGrowth = 1.12;
-    private static readonly int[] DailyPayouts = { 30, 45, 60, 90, 120, 180, 300, 330, 360, 390, 420, 450, 480, 600, 660, 720, 780, 840, 900, 960, 1200, 1320, 1440, 1560, 1680, 1800, 1920, 2400, 2700, 3000, 3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000, 5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800, 5900, 6000, 6100, 6200, 6300, 6400, 6500, 6600, 6700, 6800, 6900, 7000, 7100, 7200, 7300, 7400, 7500, 7600, 7700, 7800, 7900, 8000, 8100, 8200, 8300, 8400, 8500, 8600, 8700, 8800, 8900, 9000, 9100, 9200, 9300, 9400, 9500, 9600, 9700, 9800, 9900, 10000 };
+    public static long RebirthCost(int completed)
+    {
+        const long cap = 1_000_000_000_000_000_000L;
+        long cost = 1_000_000_000L;
+        for (int i = 0; i < completed && cost < cap; i++)
+            cost = Math.Min(cap, i < 9 ? cost * 2 : cost + cost / 5 * 3);
+        return cost;
+    }
 
     public static long UpgradeCost(UpgradeType type, int level)
     {
@@ -32,16 +39,16 @@ public static class EconomyBalance
     {
         long baseGain = type switch
         {
-            UpgradeType.Pickaxe => 100L,
-            UpgradeType.Glowe => 500L,
-            UpgradeType.Cube => 2_500L,
-            UpgradeType.Factory => 10_000L,
-            UpgradeType.Laboratory => 50_000L,
-            UpgradeType.Robot => 500_000L,
-            UpgradeType.SpaceStation => 7_500_000L,
-            UpgradeType.QuantumCore => 150_000_000L,
-            UpgradeType.GalaxyGenerator => 4_000_000_000L,
-            UpgradeType.BlackHole => 150_000_000_000L,
+            UpgradeType.Pickaxe => 12L,
+            UpgradeType.Glowe => 200L,
+            UpgradeType.Cube => 3_000L,
+            UpgradeType.Factory => 50_000L,
+            UpgradeType.Laboratory => 1_000_000L,
+            UpgradeType.Robot => 25_000_000L,
+            UpgradeType.SpaceStation => 625_000_000L,
+            UpgradeType.QuantumCore => 20_000_000_000L,
+            UpgradeType.GalaxyGenerator => 750_000_000_000L,
+            UpgradeType.BlackHole => 40_000_000_000_000L,
             _ => 100L
         };
 
@@ -113,8 +120,8 @@ public static class EconomyBalance
 
     public static long DailyReward(long day, long baseIncome)
     {
-        int index = (int)Math.Max(1L, Math.Min(DailyPayouts.Length, day)) - 1;
-        return Math.Max(1L, baseIncome) * DailyPayouts[index];
+        long payouts = 30 + 3 * (Math.Max(1L, Math.Min(100L, day)) - 1);
+        return baseIncome > long.MaxValue / payouts ? long.MaxValue : Math.Max(1L, baseIncome) * payouts;
     }
 
     private static long Scale(long initial, double growth, int level)
